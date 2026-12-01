@@ -17,3 +17,7 @@ metadata:
 - Tabela `agendamentos` vazia em out/nov (agenda não usada)
 
 Ver [[project-sessao-20261030-1104]] (análise outubro) e [[project-sessao-20261121]] (diagnóstico gestor).
+
+**Diagnóstico por anúncio (nov):** ~R$ 10,3k em VISITA perfil + impulsionados → ~10 conversas; WhatsApp (LC [VENDAS]/[ENGAJAMENTO]) R$ 2,4k → 84 conversas (R$ 16–60 cada). Token tem ads_management.
+
+**Gestão de Tráfego (nova página, admin-only):** usuário escolheu "painel + controle" (sem mexer na conta, em paralelo com o gestor). `src/pages/GestaoTrafego.jsx`, item `gestao_trafego` no grupo Análises Instagram. Cards investido/conversas/leads/agendou/vendas/CAC/ROAS, alertas, tabelas por tipo de campanha, por criativo (planilha × gasto) e por anúncio. Deploy feito; aguardando teste para commitar o código.
