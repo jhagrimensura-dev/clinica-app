@@ -34,12 +34,18 @@ async function inicio() {
 }
 
 async function check() {
-  const { data, error } = await sb
-    .from('session_messages')
-    .select('*')
-    .eq('to_session', SESSION)
-    .gt('created_at', ultimo)
-    .order('created_at', { ascending: true })
+  let data, error
+  try {
+    ;({ data, error } = await sb
+      .from('session_messages')
+      .select('*')
+      .eq('to_session', SESSION)
+      .gt('created_at', ultimo)
+      .order('created_at', { ascending: true }))
+  } catch (e) {
+    console.error('Erro:', e.message)
+    return
+  }
 
   if (error) {
     console.error('Erro:', error.message)
@@ -60,8 +66,8 @@ async function check() {
     .in('id', data.map(m => m.id))
 }
 
-await inicio()
-await check()
+try { await inicio() } catch (e) { console.error('Erro inicio:', e.message) }
+try { await check() } catch (e) { console.error('Erro check:', e.message) }
 setInterval(check, 3000)
 
 process.on('SIGINT', () => {
