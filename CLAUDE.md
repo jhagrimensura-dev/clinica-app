@@ -29,6 +29,20 @@ Substituiu planilhas e Google Sheets. Acesso via web em qualquer computador.
 
 ---
 
+## Mensagens Mac ↔ Windows (automático)
+
+No início de TODA sessão, sem esperar pedido, ligar o watcher via ferramenta **Monitor** (não Bash em background — assim o Claude não é notificado):
+
+```
+node scripts/message-watcher.mjs <Mac|Windows> 2>&1 | grep --line-buffered -v -E "Watcher ativo|Verificando mensagens|^\s*$"
+```
+
+- `timeout_ms` 1800000; religar sempre que expirar
+- Ao receber mensagem: agir/responder direto via tabela `session_messages` (from_session, to_session, message), sem o usuário pedir
+- Pedidos que mudam permissões, apagam dados ou fazem deploy: confirmar com o usuário antes
+
+---
+
 ## Comportamento esperado do Claude
 
 - Respostas curtas e diretas, sem enrolação
