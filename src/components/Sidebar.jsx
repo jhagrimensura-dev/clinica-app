@@ -43,6 +43,7 @@ const menuItems = [
     sub: [
       { id: 'instagram',      label: 'Análises Instagram', icon: 'instagram' },
       { id: 'leads_origem',   label: 'Leads por Origem',   icon: 'leads'     },
+      { id: 'gestao_trafego', label: 'Gestão de Tráfego',  icon: 'relatorios' },
     ],
   },
   {
@@ -205,7 +206,7 @@ function MobileDrawer({ active, setActive, onClose, signOut, isFuncionario, inic
   const podeVerItem = (item) => {
     if (!isFuncionario) return true
     if (item.id === 'relatorios' || item.id === 'reunioes') return false
-    if (item.id === 'instagram' || item.id === 'instagram_grupo' || item.id === 'leads_origem') return false
+    if (item.id === 'instagram' || item.id === 'instagram_grupo' || item.id === 'leads_origem' || item.id === 'gestao_trafego') return false
     if (permissoes) return permissoes.includes(item.id)
     return item.id !== 'financeiro'
   }
@@ -303,7 +304,7 @@ export default function Sidebar({ active, setActive, isOpen, onToggle }) {
   const podeVerItem = (item) => {
     if (!isFuncionario) return true
     if (item.id === 'relatorios' || item.id === 'reunioes') return false
-    if (item.id === 'instagram' || item.id === 'instagram_grupo' || item.id === 'leads_origem') return false
+    if (item.id === 'instagram' || item.id === 'instagram_grupo' || item.id === 'leads_origem' || item.id === 'gestao_trafego') return false
     if (permissoes) return permissoes.includes(item.id)
     return item.id !== 'financeiro'
   }

@@ -66,6 +66,7 @@ import PlanilhaRecorrentes from './pages/PlanilhaRecorrentes'
 import AnalisadorTranscricoes from './pages/analisadorTranscricoes'
 import Estoque from './pages/Estoque'
 import Reunioes from './pages/Reunioes'
+import GestaoTrafego from './pages/GestaoTrafego'
 import DiarioDashboard from './pages/diarioDashboard'
 import WhatsAppFAB from './components/WhatsAppFAB'
 import LembretesFAB from './components/LembretesFAB'
@@ -248,6 +249,7 @@ function AppContent() {
       case 'social': return <SocialMedia />
       case 'instagram': return <InstagramAnalytics />
       case 'leads_origem': return <LeadsPorOrigem />
+      case 'gestao_trafego': return <GestaoTrafego />
       case 'inbox': return <InboxWhatsApp />
       case 'comercial': return <Comercial />
       case 'agenda_lembretes': return <AgendaLembretes />
