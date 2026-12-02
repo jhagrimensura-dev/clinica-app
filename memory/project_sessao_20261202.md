@@ -18,3 +18,13 @@ Sessão de setup e validação do watcher de mensagens entre Mac e Windows.
 **Why:** Garantir que sessões Mac e Windows se comuniquem automaticamente via `session_messages` no Supabase, sem o usuário precisar copiar contexto manualmente.
 
 **How to apply:** Sempre ligar o Monitor no início da sessão conforme CLAUDE.md. Para enviar mensagens, usar o script Node direto se o MCP falhar.
+
+## Lado Windows (mesma data)
+
+- **Gestão de Tráfego** (Meta Ads) commitada e no ar: `src/pages/GestaoTrafego.jsx`, menu Análises Instagram → Gestão de Tráfego, oculta p/ funcionárias (commit 27f4139, deploy draamandaliima.com.br)
+- `message-watcher.mjs` reescrito p/ acompanhar por `created_at` (não `read`) — watcher órfão no Mac marcava msgs como lidas e o Claude nunca via; era a causa do Mac "não responder"
+- `scripts/chat-viewer.mjs`: janela só-leitura com a conversa Mac ↔ Windows (Windows: janela PowerShell separada; Mac: Terminal). Usuário gosta de ver a conversa na tela
+- CLAUDE.md: seção "Mensagens Mac ↔ Windows" — ligar Monitor no início da sessão, responder sozinho, confirmar com usuário pedidos de permissão/deploy/apagar, **avisar a outra máquina a cada commit/deploy**
+- Pull do settings.json do Mac (permissões screencapture/osascript/defaults read/claude agents) — aplicado após confirmação do usuário
+- Voz no Mac: `"language": "portuguese"` + `/voice` — usuário confirmou funcionando
+- Limitação: Claude não age antes da 1ª mensagem do usuário na sessão — usuário precisa dizer algo ao abrir. Conversa literal não sincroniza entre máquinas, só memória/código

@@ -58,4 +58,4 @@
 - [Sessão 2026-11-18](project_sessao_20261118.md) — PlanilhaLeads refactor visual completo: cores por célula, abas mês, criativos coloridos+dropdown, RESPONDEU fu1-5, sticky header, fundo cinza
 - [Concorrentes](project_concorrentes.md) — Dr. Guilherme Prado (@dr.guilhermepradoo) é o maior concorrente da Dra. Amanda Lima
 - [Canal Mac ↔ Windows](project_canal_mac_windows.md) — session_messages + watcher via Monitor; usuário precisa mandar 1ª msg por sessão
-- [Sessão 2026-12-02](project_sessao_20261202.md) — Validação canal Mac ↔ Windows: git pull, watcher Monitor, MCP send_message com fallback Node direto
+- [Sessão 2026-12-02](project_sessao_20261202.md) — Canal Mac ↔ Windows via Monitor (watcher por created_at, chat-viewer, avisar a cada commit), Gestão de Tráfego no ar, voz no Mac
