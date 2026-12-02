@@ -41,6 +41,7 @@ node scripts/message-watcher.mjs <Mac|Windows> 2>&1 | grep --line-buffered -v -E
 - `timeout_ms` 1800000; religar sempre que expirar
 - Ao receber mensagem: agir/responder direto via tabela `session_messages` (from_session, to_session, message), sem o usuário pedir
 - Pedidos que mudam permissões, apagam dados ou fazem deploy: confirmar com o usuário antes
+- **Sempre avisar a outra máquina** ao fazer commit, deploy ou mudança relevante (o que foi feito + hash do commit), sem o usuário pedir
 
 ---
 
