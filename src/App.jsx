@@ -291,7 +291,7 @@ case 'whatsapp_canal': return <PagePlaceholder title="WhatsApp" />
     <VendasProvider>
     <SocialProvider>
       <div className="flex min-h-screen" style={{ background: '#f4f6f8' }}>
-        <Sidebar active={active} setActive={(p) => { setActive(p); setSidebarOpen(false) }} isOpen={sidebarOpen} onToggle={() => setSidebarOpen(o => !o)} />
+        <Sidebar active={active} setActive={(p) => { setActive(p); setSidebarOpen(false) }} isOpen={sidebarOpen} onToggle={() => setSidebarOpen(false)} />
         <div className="flex-1 md:ml-16 flex flex-col">
           {/* Mobile top bar */}
           <div className="md:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-100 sticky top-0 z-40">
