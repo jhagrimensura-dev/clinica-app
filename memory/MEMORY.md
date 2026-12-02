@@ -59,3 +59,4 @@
 - [Concorrentes](project_concorrentes.md) — Dr. Guilherme Prado (@dr.guilhermepradoo) é o maior concorrente da Dra. Amanda Lima
 - [Canal Mac ↔ Windows](project_canal_mac_windows.md) — session_messages + watcher via Monitor; usuário precisa mandar 1ª msg por sessão
 - [Sessão 2026-12-02](project_sessao_20261202.md) — Canal Mac ↔ Windows via Monitor (watcher por created_at, chat-viewer, avisar a cada commit), Gestão de Tráfego no ar, voz no Mac
+- [Abrir links no Chrome](feedback_abrir_chrome.md) — nunca Edge; Windows: chrome.exe <url>, Mac: open -a "Google Chrome"
