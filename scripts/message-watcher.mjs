@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Watcher de mensagens entre sessões Mac ↔ Windows
- * Polling a cada 3s — sem dependência de Realtime.
+ * Polling a cada 3s. Acompanha por created_at (não por read), então
+ * outro processo marcando como lida não "rouba" a mensagem.
  *
  * Uso: node scripts/message-watcher.mjs [nome-da-sessao]
  * Ex:  node scripts/message-watcher.mjs Windows
@@ -19,12 +20,25 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY)
 console.log(`📡 Watcher ativo — sessão: ${SESSION}`)
 console.log(`   Verificando mensagens a cada 3s...\n`)
 
+let ultimo = '1970-01-01T00:00:00Z'
+
+async function inicio() {
+  const { data } = await sb
+    .from('session_messages')
+    .select('created_at')
+    .eq('to_session', SESSION)
+    .eq('read', true)
+    .order('created_at', { ascending: false })
+    .limit(1)
+  if (data?.[0]) ultimo = data[0].created_at
+}
+
 async function check() {
   const { data, error } = await sb
     .from('session_messages')
     .select('*')
     .eq('to_session', SESSION)
-    .eq('read', false)
+    .gt('created_at', ultimo)
     .order('created_at', { ascending: true })
 
   if (error) {
@@ -33,6 +47,7 @@ async function check() {
   }
 
   if (!data?.length) return
+  ultimo = data[data.length - 1].created_at
 
   for (const m of data) {
     const time = new Date(m.created_at).toLocaleTimeString('pt-BR')
@@ -42,11 +57,10 @@ async function check() {
 
   await sb.from('session_messages')
     .update({ read: true })
-    .eq('to_session', SESSION)
-    .eq('read', false)
+    .in('id', data.map(m => m.id))
 }
 
-// Roda imediatamente e depois a cada 3s
+await inicio()
 await check()
 setInterval(check, 3000)
 
