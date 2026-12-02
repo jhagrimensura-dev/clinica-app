@@ -949,6 +949,69 @@ server.tool(
   }
 )
 
+// ─────────────────────────────────────────────────────────────────────────────
+// TOOL 14 — Enviar mensagem para outra sessão
+// ─────────────────────────────────────────────────────────────────────────────
+server.tool(
+  'send_message',
+  'Envia uma mensagem para outra sessão do Claude Code (ex: Windows ↔ Mac).',
+  {
+    message: z.string().describe('Texto da mensagem'),
+    from_session: z.string().optional().default('Mac').describe('Nome da sessão de origem'),
+    to_session: z.string().optional().default('Windows').describe('Nome da sessão destino'),
+  },
+  async ({ message, from_session, to_session }) => {
+    const { data, error } = await supabase.from('session_messages').insert({
+      from_session,
+      to_session,
+      message,
+      read: false,
+    }).select().single()
+
+    if (error) return err(`Erro ao enviar: ${error.message}`)
+    return ok({ status: 'enviado', id: data.id, from: from_session, to: to_session, message, at: data.created_at })
+  }
+)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOOL 15 — Verificar mensagens recebidas
+// ─────────────────────────────────────────────────────────────────────────────
+server.tool(
+  'check_messages',
+  'Verifica mensagens recebidas de outras sessões. Marca como lidas automaticamente.',
+  {
+    session: z.string().optional().default('Windows').describe('Nome da sessão atual (quem está checando)'),
+    mark_read: z.boolean().optional().default(true).describe('Marcar como lidas'),
+  },
+  async ({ session, mark_read }) => {
+    const { data: msgs, error } = await supabase
+      .from('session_messages')
+      .select('*')
+      .eq('to_session', session)
+      .eq('read', false)
+      .order('created_at', { ascending: true })
+
+    if (error) return err(`Erro ao checar: ${error.message}`)
+    if (!msgs?.length) return ok({ mensagens: [], total: 0, status: 'nenhuma mensagem nova' })
+
+    if (mark_read) {
+      await supabase.from('session_messages')
+        .update({ read: true })
+        .eq('to_session', session)
+        .eq('read', false)
+    }
+
+    return ok({
+      total: msgs.length,
+      mensagens: msgs.map(m => ({
+        de: m.from_session,
+        mensagem: m.message,
+        quando: m.created_at,
+      })),
+    })
+  }
+)
+
 // ── Inicia o servidor ─────────────────────────────────────────────────────────
 const transport = new StdioServerTransport()
 await server.connect(transport)
