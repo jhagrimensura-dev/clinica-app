@@ -8,7 +8,7 @@
 - [Sessão 2026-06-11](project_sessao_20260611.md) — Faturamento (Consultas, procedimentos com preço, tabela alinhada) + fotos WhatsApp Inbox
 - [Pendências próximas sessões](project_pendencias.md) — Conexão (página de leads) pendente
 - [Deploy Vercel — case sensitivity](feedback_vercel_case.md) — src/Pages/ (maiúsculo) quebra build no Linux; fix: renomear + Vite 5
-- [Abrir site de produção](feedback_open_production.md) — sempre abrir draamandaliima.com.br, não localhost
+- [Abrir site de produção](feedback_open_production.md) — sempre abrir draamandaliima.com.br, não localhost; qualquer link sempre pelo Chrome, nunca Edge
 - [Sessão 2026-06-16](project_sessao_20260616.md) — Indicacao+LeadsRecorrentes rewrite, favicon, UI cleanup, fix timestamp inbox, menu ⋮ nas mensagens
 - [Sessão 2026-06-17](project_sessao_20260617.md) — Segurança: RLS ativado no Supabase + webhook usando SUPABASE_SERVICE_KEY
 - [Sessão 2026-06-24](project_sessao_20260624.md) — Realtime em todos os contexts + migração Metas/Financeiro localStorage→Supabase
