@@ -28,3 +28,12 @@ Sessão de setup e validação do watcher de mensagens entre Mac e Windows.
 - Pull do settings.json do Mac (permissões screencapture/osascript/defaults read/claude agents) — aplicado após confirmação do usuário
 - Voz no Mac: `"language": "portuguese"` + `/voice` — usuário confirmou funcionando
 - Limitação: Claude não age antes da 1ª mensagem do usuário na sessão — usuário precisa dizer algo ao abrir. Conversa literal não sincroniza entre máquinas, só memória/código
+
+## Tarde (Windows)
+- **Relatório semanal por e-mail**: `api/relatorio-semanal.js`, cron sexta 21h UTC (18h BRT). Faturamento, leads/conversão, tráfego Meta Ads (alerta gasto sem venda), recorrência, meta do mês. Envio via Gmail (nodemailer) com senha de app; envs no Vercel: CRON_SECRET, RELATORIO_EMAIL, GMAIL_APP_PASSWORD. `?preview=1` com Bearer CRON_SECRET mostra o HTML. Resend foi tentado e abandonado (exigia domínio + DNS externo); conta Resend criada mas não usada
+- Conta "CA – AMANDA LIMA 03" do Meta sem permissão no token → gasto de tráfego pode estar subestimado
+- 2FA ativado: Vercel (authenticator) e Google (necessário p/ senha de app)
+- **Remote Control sempre ligado**: Windows via `Startup\claude-remote-control.vbs` (log `%TEMP%\claude-remote-control.log`), Mac via LaunchAgent `com.joao.claude-remote-control` (nome clinica-app-mac). Usar `--spawn same-dir` senão trava em prompt. Usuário controla pelo app Claude → Code
+- npm audit (22 vulns, 1 crítica) — NÃO rodar audit fix sem o usuário decidir
+- Usuário pediu Claude via WhatsApp → recomendado Remote Control (segurança)
+- Skills sob medida: `.claude/skills/` carrossel-instagram, escrita-humana, negociacao-consulta
