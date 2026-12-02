@@ -1,4 +1,13 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(screencapture *)",
+      "Bash(osascript *)",
+      "Bash(defaults read *)",
+      "Bash(claude agents *)",
+      "Bash(claude remote-control *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
