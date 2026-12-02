@@ -1,6 +1,6 @@
 # Memory Index
 
-> Última atualização: 2026-11-18
+> Última atualização: 2026-12-02
 
 - [Recarregar browser após alterações](feedback_reload_browser.md) — sempre recarregar o Chrome após editar arquivos do projeto
 - [Commitar quando funcionar](feedback_commit_on_success.md) — commitar automaticamente toda vez que uma feature for confirmada como funcionando
@@ -58,3 +58,4 @@
 - [Sessão 2026-11-18](project_sessao_20261118.md) — PlanilhaLeads refactor visual completo: cores por célula, abas mês, criativos coloridos+dropdown, RESPONDEU fu1-5, sticky header, fundo cinza
 - [Concorrentes](project_concorrentes.md) — Dr. Guilherme Prado (@dr.guilhermepradoo) é o maior concorrente da Dra. Amanda Lima
 - [Canal Mac ↔ Windows](project_canal_mac_windows.md) — session_messages + watcher via Monitor; usuário precisa mandar 1ª msg por sessão
+- [Sessão 2026-12-02](project_sessao_20261202.md) — Validação canal Mac ↔ Windows: git pull, watcher Monitor, MCP send_message com fallback Node direto
