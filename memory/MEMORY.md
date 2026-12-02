@@ -57,3 +57,4 @@
 - [Sessão 2026-11-16](project_sessao_20261116.md) — XAU Journal criado do zero: diário de trades, calculadora, analytics, importar MT5, Coach IA (Claude). URL: xau-journal-eight.vercel.app
 - [Sessão 2026-11-18](project_sessao_20261118.md) — PlanilhaLeads refactor visual completo: cores por célula, abas mês, criativos coloridos+dropdown, RESPONDEU fu1-5, sticky header, fundo cinza
 - [Concorrentes](project_concorrentes.md) — Dr. Guilherme Prado (@dr.guilhermepradoo) é o maior concorrente da Dra. Amanda Lima
+- [Canal Mac ↔ Windows](project_canal_mac_windows.md) — session_messages + watcher via Monitor; usuário precisa mandar 1ª msg por sessão
