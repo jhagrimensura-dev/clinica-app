@@ -60,12 +60,16 @@ const existentes = await api(`pacientes?select=id,nome,whatsapp,clinicorp_id&cli
 
 const tot = { novos: 0, vinculados: 0, orc: 0, fin: 0, ag: 0 }
 for (const p of pacientesIn) {
-  const g = p.get || {}
+  const g = p.get || p.search || {}
+  if (!g.id) { console.log("⚠ sem id:", p.nome); continue }
   const cid = String(g.id)
+  const livre = e => !e.clinicorp_id || e.clinicorp_id === cid
   let alvo = existentes.find(e => e.clinicorp_id === cid)
-    || existentes.find(e => norm(e.nome) === norm(g.Name))
-    || existentes.find(e => tel8(e.whatsapp) && tel8(e.whatsapp) === tel8(g.MobilePhone) && norm(e.nome).split(' ')[0] === norm(g.Name).split(' ')[0])
+    || existentes.find(e => livre(e) && norm(e.nome) === norm(g.Name))
+    || existentes.find(e => livre(e) && tel8(e.whatsapp) && tel8(e.whatsapp) === tel8(g.MobilePhone) && norm(e.nome).split(' ')[0] === norm(g.Name).split(' ')[0])
   const pacId = alvo?.id || `pac_cc_${cid}`
+  if (alvo) alvo.clinicorp_id = cid
+  else existentes.push({ id: pacId, nome: g.Name, whatsapp: g.MobilePhone, clinicorp_id: cid })
 
   const cad = {
     id: pacId, clinica_id: CLINICA_ID, clinicorp_id: cid,
