@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { usePacientes } from '../context/PacientesContext'
 import { getFeriado } from '../lib/feriados'
+import AlertasRetorno from '../components/AlertasRetorno'
 
 const H_INI = 7, H_FIM = 21, SLOT_PX = 22
 const HORARIOS = []
@@ -352,6 +353,8 @@ export default function Agenda() {
   const [carregando, setCarregando] = useState(false)
   const [pop, setPop] = useState(null)
   const [modal, setModal] = useState(null)
+  const [novoAlerta, setNovoAlerta] = useState(false)
+  const aoAgendarAlerta = useRef(null)
   const [ocultos, setOcultos] = useState(() => new Set())
   const gradeRef = useRef(null)
 
@@ -421,7 +424,8 @@ export default function Agenda() {
     setItens(p => p.some(x => x.id === row.id) ? p.map(x => x.id === row.id ? row : x) : [...p, row])
     setModal(null)
     const { error } = await supabase.from('agendamentos').upsert(row, { onConflict: 'id' })
-    if (error) { alert('Erro ao salvar: ' + error.message); carregar() }
+    if (error) { alert('Erro ao salvar: ' + error.message); carregar(); return }
+    if (dados._doAlerta && aoAgendarAlerta.current) { aoAgendarAlerta.current(); aoAgendarAlerta.current = null }
   }
   const mudarStatus = async (a, status) => {
     setItens(p => p.map(x => x.id === a.id ? { ...x, status } : x))
@@ -464,6 +468,13 @@ export default function Agenda() {
             </label>
           ))}
         </div>
+        <AlertasRetorno profissionais={profissionais} modalNovo={novoAlerta} setModalNovo={setNovoAlerta}
+          onAgendar={(a, concluir) => {
+            aoAgendarAlerta.current = concluir
+            const hoje = dateKey(new Date())
+            setModal({ tipo: 'consulta', date: a.data > hoje ? a.data : hoje, time: '08:00', duracao: 30, paciente: a.paciente,
+              paciente_id: a.paciente_id, telefone: a.telefone, procedimento: a.motivo || '', profissional: a.profissional, _doAlerta: true })
+          }} />
         <div className="mx-2 mb-3">
           <p className="px-1 py-1 text-xs font-semibold text-gray-600">Status</p>
           {STATUS_AGENDA.slice(1).map(s => (
@@ -481,7 +492,7 @@ export default function Agenda() {
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex items-center gap-2 px-2 sm:px-3 py-2 border-b border-gray-200 flex-wrap">
           <button onClick={() => novo(dateKey(ref))} title="Novo agendamento" className="w-8 h-8 rounded-full bg-gray-600 hover:bg-gray-700 text-white text-xl leading-none">+</button>
-          <button onClick={() => novo(dateKey(ref), '08:00', 'bloqueio')} title="Novo bloqueio" className="w-8 h-8 rounded-full border-2 border-gray-500 text-gray-600 hover:bg-gray-100 text-sm">⏰</button>
+          <button onClick={() => setNovoAlerta(true)} title="Novo alerta de retorno" className="w-8 h-8 rounded-full border-2 border-gray-500 text-gray-600 hover:bg-gray-100 text-sm">⏰</button>
           <div className="flex-1" />
           <button onClick={carregar} title="Atualizar" className={`w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 ${carregando ? 'animate-spin' : ''}`}>⟳</button>
           <button onClick={() => setRef(new Date())} className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded">Hoje</button>
