@@ -19,3 +19,5 @@ Itens pendentes confirmados pelo usuário em 2026-06-02 (atualizado 2026-06-24):
 
 **Why:** Sessão encerrada em 2026-06-02 e 2026-06-11 antes de implementar esses itens.
 **How to apply:** Lembrar o usuário desses itens ao abrir nova sessão.
+
+5. **Bônus da Adriele / recorrência (2026-12-03)** — regra da taxa (dupla contagem de "agendou mês anterior"), Roberta Teles possivelmente paga 2x, Aline Sandri e Paciente Modelo no faturamento mensal. Detalhes em [[project-sessao-20261203]].
