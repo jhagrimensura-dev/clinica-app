@@ -282,7 +282,10 @@ export default function Colaboradoras() {
   }
 
   // Cálculos
-  const tiersDaSemana = () => tiersS
+  // Metas semanais valem para semana cheia (5 dias) e são proporcionais aos dias de atendimento da semana
+  const tiersDaSemana = (i) => semanasMetas[i]
+    ? tiersS.map(t => ({ ...t, meta: t.meta * semanasMetas[i].dias / 5 }))
+    : tiersS
   const bonusSemanas = dados.semanas.map((v, i) => calcBonusAcum(v, tiersDaSemana(i)))
   const totalBonusSemanas = bonusSemanas.reduce((a, b) => a + b, 0)
   const bonusMensal = calcBonusAcum(dados.fatMensal, tiersM)
@@ -399,7 +402,8 @@ export default function Colaboradoras() {
             </div>
             {/* Metas editáveis semanais */}
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Editar metas semanais</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Editar metas semanais (semana de 5 dias)</p>
+              <p className="text-[10px] text-gray-400 mb-2">Em semanas com menos dias de atendimento, a meta diminui na proporção dos dias.</p>
               <div className="grid grid-cols-3 gap-2">
                 {tiersS.map((t, ti) => (
                   <div key={t.label} className="bg-gray-50 rounded-xl p-2 space-y-1">
