@@ -584,7 +584,7 @@ export default function Pacientes() {
               <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => setModalPerfil(p)}>
                 <td className="py-3 font-medium text-gray-800 hover:text-brand-600 transition-colors">{p.nome}</td>
                 <td className="py-3 text-gray-500">{p.whatsapp || '—'}</td>
-                <td className="py-3 text-gray-500">{p.nascimento ? new Date(p.nascimento).toLocaleDateString('pt-BR') : '—'}</td>
+                <td className="py-3 text-gray-500">{p.nascimento ? p.nascimento.slice(0, 10).split('-').reverse().join('/') : '—'}</td>
                 <td className="py-3 text-gray-500">{getLTV(p.nome) > 0 ? fmtLTV(getLTV(p.nome)) : '—'}</td>
               </tr>
             ))}

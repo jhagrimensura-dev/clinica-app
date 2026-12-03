@@ -41,7 +41,7 @@ const pacientesIn = Array.isArray(data) ? data : data.pacientes
 // statusId que não está no mapa: o único faltante na lista do Clinicorp é "4-Atendido"
 const statusAgend = (a) => {
   if (a.deleted) return 'Excluído'
-  if (a.canceled) return 'Cancelado'
+  if (a.canceled) return 'Desmarcado'
   if (a.statusId == null) return ''
   return STATUS_AGEND[a.statusId] || '4-Atendido'
 }

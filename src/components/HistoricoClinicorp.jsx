@@ -12,7 +12,7 @@ const fmtData = d => {
 const corStatus = s => {
   if (!s) return 'bg-gray-100 text-gray-500'
   if (/Aprovado|Recebido|Atendido|Confirmado/.test(s)) return 'bg-green-100 text-green-700'
-  if (/Cancelado|Excluído|Faltou/.test(s)) return 'bg-red-100 text-red-500'
+  if (/Cancelado|Desmarcado|Excluído|Faltou/.test(s)) return 'bg-red-100 text-red-500'
   return 'bg-amber-100 text-amber-700'
 }
 
