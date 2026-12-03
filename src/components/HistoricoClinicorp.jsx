@@ -152,7 +152,26 @@ export function FinanceiroPaciente({ pacienteId }) {
 }
 
 export function AgendamentosPaciente({ pacienteId }) {
-  const rows = useTabela('paciente_agendamentos', pacienteId, 'data')
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    let ativo = true
+    Promise.all([
+      supabase.from('agendamentos').select('id,clinicorp_id,date,time,hora_fim,status,profissional,procedimento,categoria,categoria_cor')
+        .eq('paciente_id', pacienteId).neq('tipo', 'bloqueio'),
+      supabase.from('paciente_agendamentos').select('id,data,hora_inicio,hora_fim,status,profissional,procedimentos,categoria,categoria_cor,cancelado')
+        .eq('paciente_id', pacienteId),
+    ]).then(([ag, hist]) => {
+      if (!ativo) return
+      const agenda = (ag.data || []).map(a => ({
+        id: a.id, data: a.date, hora_inicio: a.time, hora_fim: a.hora_fim, status: a.status, profissional: a.profissional,
+        procedimentos: a.procedimento, categoria: a.categoria, categoria_cor: a.categoria_cor, cancelado: false,
+      }))
+      const naAgenda = new Set((ag.data || []).map(a => a.clinicorp_id).filter(Boolean))
+      const antigos = (hist.data || []).filter(h => !naAgenda.has(h.id))
+      setRows([...agenda, ...antigos].sort((x, y) => `${y.data} ${y.hora_inicio}`.localeCompare(`${x.data} ${x.hora_inicio}`)))
+    })
+    return () => { ativo = false }
+  }, [pacienteId])
   if (!rows) return <Carregando />
   if (!rows.length) return <Vazio texto="Nenhum agendamento" />
   return (

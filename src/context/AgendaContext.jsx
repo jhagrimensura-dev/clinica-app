@@ -6,34 +6,15 @@ const AgendaContext = createContext()
 
 export function AgendaProvider({ children }) {
   const { clinicaId } = useAuth()
-  const [agendamentos, setAgendamentos] = useState([])
   const [lembretes, setLembretes] = useState([])
 
   useEffect(() => {
     if (!clinicaId) return
-    let migratedAg = false
     let migratedLem = false
 
     const fetchAll = async () => {
-      const [{ data: ag, error: agErr }, { data: lem, error: lemErr }] = await Promise.all([
-        supabase.from('agendamentos').select('*').eq('clinica_id', clinicaId),
-        supabase.from('agenda_lembretes').select('*').eq('clinica_id', clinicaId).limit(5000),
-      ])
-      if (agErr) console.error('[agenda] agendamentos fetch error:', agErr)
+      const { data: lem, error: lemErr } = await supabase.from('agenda_lembretes').select('*').eq('clinica_id', clinicaId).limit(5000)
       if (lemErr) console.error('[agenda] lembretes fetch error:', lemErr)
-      if (ag && ag.length > 0) {
-        setAgendamentos(ag)
-      } else if (!agErr && !migratedAg) {
-        migratedAg = true
-        try {
-          const local = JSON.parse(localStorage.getItem('agenda_agendamentos') || '[]')
-          if (local.length > 0) {
-            const rows = local.map((a, i) => ({ id: String(a.id || `ag_${Date.now()}_${i}_${Math.random().toString(36).slice(2,6)}`), clinica_id: clinicaId, date: a.date || '', time: a.time || '', paciente: a.paciente || '', procedimento: a.procedimento || '', status: a.status || 'agendado', duracao: a.duracao || 30, telefone: a.telefone || '' }))
-            await supabase.from('agendamentos').upsert(rows, { onConflict: 'id' })
-            setAgendamentos(local)
-          }
-        } catch (e) { console.error('Migração agendamentos:', e) }
-      }
       // Se lem === null houve erro — não mexer no estado para não apagar dados já carregados
       if (lemErr || lem === null) return
       if (lem.length > 0) {
@@ -79,11 +60,6 @@ export function AgendaProvider({ children }) {
 
     const channel = supabase
       .channel(`agenda:${clinicaId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'agendamentos', filter: `clinica_id=eq.${clinicaId}` }, ({ eventType, new: n, old: o }) => {
-        if (eventType === 'INSERT') setAgendamentos(prev => prev.find(a => a.id === n.id) ? prev : [...prev, n])
-        else if (eventType === 'UPDATE') setAgendamentos(prev => prev.map(a => a.id === n.id ? n : a))
-        else if (eventType === 'DELETE') setAgendamentos(prev => prev.filter(a => a.id !== o.id))
-      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'agenda_lembretes', filter: `clinica_id=eq.${clinicaId}` }, ({ eventType, new: n, old: o }) => {
         if (eventType === 'INSERT') setLembretes(prev => prev.find(l => l.id === n.dados?.id) ? prev : [...prev, n.dados])
         else if (eventType === 'UPDATE') setLembretes(prev => prev.map(l => l.id === n.dados?.id ? n.dados : l))
@@ -97,21 +73,6 @@ export function AgendaProvider({ children }) {
       supabase.removeChannel(channel)
     }
   }, [clinicaId])
-
-  const saveAgendamento = async (ag) => {
-    setAgendamentos(prev => prev.find(a => a.id === ag.id) ? prev.map(a => a.id === ag.id ? { ...a, ...ag } : a) : [...prev, ag])
-    await supabase.from('agendamentos').upsert({
-      id: String(ag.id), clinica_id: clinicaId,
-      date: ag.date || '', time: ag.time || '',
-      paciente: ag.paciente || '', procedimento: ag.procedimento || '',
-      status: ag.status || 'agendado', duracao: ag.duracao || 30, telefone: ag.telefone || '',
-    }, { onConflict: 'id' })
-  }
-
-  const deleteAgendamento = async (id) => {
-    setAgendamentos(prev => prev.filter(a => a.id !== id))
-    await supabase.from('agendamentos').delete().eq('id', id)
-  }
 
   const addLembrete = async (l) => {
     // Evita duplicata: mesmo nome + mesma data + mesma descrição
@@ -144,7 +105,7 @@ export function AgendaProvider({ children }) {
   }
 
   return (
-    <AgendaContext.Provider value={{ agendamentos, saveAgendamento, deleteAgendamento, lembretes, addLembrete, updateLembrete, deleteLembrete }}>
+    <AgendaContext.Provider value={{ lembretes, addLembrete, updateLembrete, deleteLembrete }}>
       {children}
     </AgendaContext.Provider>
   )
