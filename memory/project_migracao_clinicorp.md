@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 068c7b61-4765-4855-84fa-b5eb43542f0f
-  modified: 2026-12-03T16:26:31.545Z
+  modified: 2026-12-03T16:49:15.801Z
 ---
 
 Em 2026-12-03 migramos tudo do Clinicorp pro nosso sistema.
@@ -22,6 +22,10 @@ Em 2026-12-03 migramos tudo do Clinicorp pro nosso sistema.
 A tabela `agendamentos` ganhou as colunas tipo, hora_fim, paciente_id, profissional, categoria, categoria_cor, obs, marcadores, origem e clinicorp_id. Foram importados 11835 itens de 2020 a 2027: 9087 consultas e 2748 bloqueios. A página carrega só o período visível. O AgendaContext não busca mais os agendamentos e cuida só dos lembretes.
 
 **Fonte única.** A aba Agendamentos da ficha lê da tabela `agendamentos` pelo paciente_id. Os excluídos antigos vêm de `paciente_agendamentos` (dedupe por clinicorp_id). Assim, o que for marcado na Agenda aparece na ficha.
+
+**Alertas de Retorno.** Ficam na tabela `alertas_retorno` (id, paciente_id, motivo, retornar_em = 1M/2M/3M/6M/1Y/SPECIFIC, data, status pendente/agendado, origem). São 176 importados do Clinicorp. O painel `src/components/AlertasRetorno.jsx` fica na lateral da Agenda. O ⏰ do topo cria um alerta; o bloqueio passou para o + (aba Bloqueio). O 📅 do alerta abre um agendamento já preenchido e, ao salvar, marca o alerta como agendado. Para reimportar: no Clinicorp, os alertas não vêm de uma chamada de API; eles estão nas props React da lista. Pela fiber do item, subir 12 níveis até `memoizedProps.list`, chamar `onNextPageSearch` até `nextCursor` ficar falso, baixar o JSON e rodar `node scripts/import-clinicorp-alertas.mjs arquivo.json --apply`.
+
+**Análise de recorrentes (2026-12-03).** 224 pacientes com 2 ou mais visitas em 2025 não voltaram em 2026 (59%). Eles pagaram R$ 767 mil em 2025, ticket médio de R$ 4.857 por paciente; quem voltou tem R$ 7.139. Os 20 maiores somam R$ 278 mil, e junho de 2025 foi o mês com mais últimas visitas. Foi gerado um PDF para a reunião com a Dra. Amanda, enviado por e-mail ao usuário. Para refazer: `scripts/relatorio-recorrentes-sem-retorno.cjs` gera o HTML, e o Chrome headless imprime o PDF.
 
 **Why:** a clínica está saindo do Clinicorp, que não exporta histórico. O usuário escolheu usar os dois sistemas por um tempo.
 
