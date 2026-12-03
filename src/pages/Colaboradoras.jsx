@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useVendas } from '../context/VendasContext'
 import { useLeads } from '../context/LeadsContext'
-import { useClinica } from '../context/ClinicaContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { calcConversaoComercial } from '../lib/conversaoComercial'
@@ -75,9 +74,10 @@ function MoneyInput({ value, onChange, placeholder = 'R$ 0,00' }) {
 }
 
 function TierBadge({ valor, tiers }) {
-  const hit = [...tiers].reverse().find(t => valor >= t.meta)
-  if (!hit) return null
-  const color = hit.label === 'Super Meta' ? 'bg-purple-100 text-purple-700' : hit.label === 'Ideal' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+  const idx = tiers.map(t => valor >= t.meta).lastIndexOf(true)
+  if (idx < 0) return null
+  const hit = tiers[idx]
+  const color = idx === 2 ? 'bg-purple-100 text-purple-700' : idx === 1 ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
   return <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${color}`}>{hit.label}</span>
 }
 
@@ -147,7 +147,6 @@ function gerarCalendario(ano, mes) {
 export default function Colaboradoras() {
   const { lancamentos } = useVendas()
   const { getLeadsPorOrigem } = useLeads()
-  const { diasSelecionados } = useClinica()
   const { clinicaId } = useAuth()
   const hoje = new Date()
   const [mes, setMes] = useState(hoje.getMonth())
@@ -155,6 +154,7 @@ export default function Colaboradoras() {
   const [planilhaNovosRows, setPlanilhaNovosRows] = useState([])
   const [planilhaFollowRows, setPlanilhaFollowRows] = useState([])
   const [planilhaRecRows, setPlanilhaRecRows] = useState([])
+  const [metasMes, setMetasMes] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [activeTab, setActiveTab] = useState(COLABORADORAS[0])
 
@@ -170,6 +170,9 @@ export default function Colaboradoras() {
       .then(({ data }) => setPlanilhaFollowRows(data || []))
     supabase.from('planilha_recorrentes').select('agendou, vendeu').eq('clinica_id', clinicaId).gte('data', monthStart).lt('data', nextMonth)
       .then(({ data }) => setPlanilhaRecRows(data || []))
+    setMetasMes(null)
+    supabase.from('clinica_metas').select('meta_valor, super_meta_valor, recorde_valor, dias_selecionados').eq('clinica_id', clinicaId).eq('ano', ano).eq('mes', mes).maybeSingle()
+      .then(({ data }) => setMetasMes(data || null))
   }, [clinicaId, mes, ano])
 
   // Faturamento total do mês (todos os lançamentos, igual ao Dashboard)
@@ -205,9 +208,14 @@ export default function Colaboradoras() {
     return totais
   }, [lancamentos, mes, ano])
 
-  // Faturamento total por semana do calendário (igual ao Resultado por Semana do Metas)
-  const vendasPorSemanaCalendario = useMemo(() => {
-    const calendario = gerarCalendario(ano, mes)
+  // Semanas, dias e metas iguais ao "Resultado por Semana" da página Metas (do mês selecionado)
+  const semanasMetas = useMemo(() => {
+    const diasSel = new Set(metasMes?.dias_selecionados || [])
+    if (diasSel.size === 0) return []
+    const metaValor = metasMes.meta_valor ?? 200000
+    const superMeta = metasMes.super_meta_valor ?? metaValor * 1.1
+    const recordeValor = metasMes.recorde_valor ?? 142500
+    const n = diasSel.size
     const prefixo = `${ano}-${String(mes + 1).padStart(2, '0')}-`
     const vendasPorDia = {}
     lancamentos
@@ -216,16 +224,22 @@ export default function Colaboradoras() {
         const dia = parseInt(l.data.slice(8, 10), 10)
         vendasPorDia[dia] = (vendasPorDia[dia] || 0) + (l.valorTratamento || 0) + (l.valorTaxa || 0)
       })
-    const totais = []
-    calendario.forEach((semana, si) => {
+    const out = []
+    gerarCalendario(ano, mes).forEach((semana, si) => {
       const diasDaSemana = semana.map((d, di) => ({ ...d, di })).filter(d => !d.mes)
-      const diasTrabalho = diasDaSemana.filter(d => diasSelecionados.has(`${si}-${d.di}`))
+      const diasTrabalho = diasDaSemana.filter(d => diasSel.has(`${si}-${d.di}`))
       if (diasTrabalho.length === 0) return
-      const total = diasDaSemana.reduce((acc, d) => acc + (vendasPorDia[d.dia] || 0), 0)
-      totais.push(total)
+      const k = diasTrabalho.length
+      out.push({
+        minDia: Math.min(...diasTrabalho.map(d => d.dia)),
+        maxDia: Math.max(...diasTrabalho.map(d => d.dia)),
+        dias: k,
+        fat: diasDaSemana.reduce((acc, d) => acc + (vendasPorDia[d.dia] || 0), 0),
+        metas: [k * metaValor / n, k * superMeta / n, k * recordeValor / n],
+      })
     })
-    return totais
-  }, [lancamentos, mes, ano, diasSelecionados])
+    return out
+  }, [lancamentos, mes, ano, metasMes])
 
   const trocarTab = (nome) => {
     setActiveTab(nome)
@@ -245,7 +259,15 @@ export default function Colaboradoras() {
   }
 
   const tiersS = dados.tiers?.semana || TIERS_SEMANA
-  const tiersM = dados.tiers?.mes    || TIERS_MES
+  const tiersMBase = dados.tiers?.mes || TIERS_MES
+  const tiersM = metasMes
+    ? (() => {
+        const metaValor = metasMes.meta_valor ?? 200000
+        const superMeta = metasMes.super_meta_valor ?? metaValor * 1.1
+        const recordeValor = metasMes.recorde_valor ?? 142500
+        return [metaValor, superMeta, recordeValor].map((meta, j) => ({ ...tiersMBase[j], meta }))
+      })()
+    : tiersMBase
 
   const update = (patch) => {
     const next = { ...dados, ...patch }
@@ -265,9 +287,12 @@ export default function Colaboradoras() {
   }
 
   // Cálculos
-  const bonusSemanas = useMemo(() => dados.semanas.map(v => calcBonusAcum(v, tiersS)), [dados.semanas, dados.tiers])
+  const tiersDaSemana = (i) => semanasMetas[i]
+    ? [['Ideal', 0], ['Meta', 1], ['Super', 2]].map(([label, j]) => ({ label, meta: semanasMetas[i].metas[j], bonus: tiersS[j].bonus }))
+    : tiersS
+  const bonusSemanas = dados.semanas.map((v, i) => calcBonusAcum(v, tiersDaSemana(i)))
   const totalBonusSemanas = bonusSemanas.reduce((a, b) => a + b, 0)
-  const bonusMensal = useMemo(() => calcBonusAcum(dados.fatMensal, tiersM), [dados.fatMensal, dados.tiers])
+  const bonusMensal = calcBonusAcum(dados.fatMensal, tiersM)
   const taxaConversao = dados.taxaConversao != null
     ? dados.taxaConversao
     : dados.totalLeads > 0 ? (dados.leadsConvertidos / dados.totalLeads) * 100 : 0
@@ -320,8 +345,8 @@ export default function Colaboradoras() {
               <h2 className="text-sm font-bold text-gray-700">Bônus Semanais</h2>
               <button
                 onClick={() => {
-                  const semanas = vendasPorSemanaCalendario.length > 0
-                    ? [...vendasPorSemanaCalendario]
+                  const semanas = semanasMetas.length > 0
+                    ? semanasMetas.map(sm => sm.fat)
                     : [...vendasPorSemana]
                   const next = { ...dados, semanas }
                   setDados(next)
@@ -334,24 +359,29 @@ export default function Colaboradoras() {
                 Puxar do sistema
               </button>
             </div>
-            {vendasPorSemanaCalendario.some(v => v > 0) && (
+            {semanasMetas.some(sm => sm.fat > 0) && (
               <div className="flex items-center gap-2 bg-green-50 border border-green-100 rounded-xl px-3 py-2 mb-3 text-xs text-green-700">
                 <span>✓</span>
-                <span>Encontrado <strong>{fmt(vendasPorSemanaCalendario.reduce((a,b)=>a+b,0))}</strong> em faturamento total em {MESES[mes]} ({vendasPorSemanaCalendario.length} semanas). Clique em "Puxar do sistema" para preencher.</span>
+                <span>Encontrado <strong>{fmt(semanasMetas.reduce((a, sm) => a + sm.fat, 0))}</strong> em faturamento total em {MESES[mes]} ({semanasMetas.length} semanas, igual à página Metas). Clique em "Puxar do sistema" para preencher.</span>
               </div>
             )}
             <div className="space-y-2">
               {dados.semanas.map((v, i) => {
-                const pct = Math.min(100, tiersS[2].meta > 0 ? (v / tiersS[2].meta) * 100 : 0)
+                const tiers = tiersDaSemana(i)
+                const sm = semanasMetas[i]
+                const pct = Math.min(100, tiers[2].meta > 0 ? (v / tiers[2].meta) * 100 : 0)
                 return (
                   <div key={i} className="rounded-xl border border-gray-100 bg-gray-50/50 px-3 py-2.5">
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-bold text-gray-600 w-16 flex-shrink-0">Semana {i + 1}</span>
+                      <div className="w-16 flex-shrink-0">
+                        <p className="text-xs font-bold text-gray-600">Semana {i + 1}</p>
+                        {sm && <p className="text-[9px] text-gray-400">{String(sm.minDia).padStart(2, '0')}–{String(sm.maxDia).padStart(2, '0')} · {sm.dias}d</p>}
+                      </div>
                       <div className="w-36 flex-shrink-0">
                         <MoneyInput key={`s${i}-${refreshKey}`} value={v} onChange={val => setSemana(i, val)} />
                       </div>
                       <div className="flex gap-1 flex-1">
-                        {tiersS.map(t => {
+                        {tiers.map(t => {
                           const atingida = v >= t.meta
                           return (
                             <div key={t.label} className={`flex-1 text-center rounded-lg px-1 py-1 border ${atingida ? 'bg-green-50 border-green-200' : 'bg-white border-gray-100'}`}>
@@ -361,12 +391,12 @@ export default function Colaboradoras() {
                           )
                         })}
                       </div>
-                      <TierBadge valor={v} tiers={tiersS} />
+                      <TierBadge valor={v} tiers={tiers} />
                       <span className={`text-sm font-bold w-16 text-right flex-shrink-0 ${bonusSemanas[i] > 0 ? 'text-green-600' : 'text-gray-300'}`}>+{fmt(bonusSemanas[i])}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1.5 pl-[76px]">
                       <div className="flex-1 bg-gray-200 rounded-full h-1">
-                        <div className="h-1 rounded-full bg-green-400 transition-all duration-300" style={{ width: `${Math.min(100, tiersS[2].meta > 0 ? (v / tiersS[2].meta) * 100 : 0)}%` }} />
+                        <div className="h-1 rounded-full bg-green-400 transition-all duration-300" style={{ width: `${pct}%` }} />
                       </div>
                       <span className="text-[9px] text-gray-400">{pct.toFixed(0)}%</span>
                     </div>
@@ -376,13 +406,13 @@ export default function Colaboradoras() {
             </div>
             {/* Metas editáveis semanais */}
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Editar metas semanais</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Bônus por semana</p>
+              <p className="text-[10px] text-gray-400 mb-2">As metas de cada semana vêm da página Metas (ideal, meta e super, proporcionais aos dias de atendimento).</p>
               <div className="grid grid-cols-3 gap-2">
                 {tiersS.map((t, ti) => (
                   <div key={t.label} className="bg-gray-50 rounded-xl p-2 space-y-1">
-                    <p className="text-[10px] text-gray-400 font-semibold">{t.label}</p>
-                    <MoneyInput value={t.meta} onChange={val => setTierMeta('semana', ti, 'meta', val)} />
-                    <p className="text-xs text-green-600 font-semibold text-center">+{fmt(t.bonus)}</p>
+                    <p className="text-[10px] text-gray-400 font-semibold">{['Ideal', 'Meta', 'Super'][ti]}</p>
+                    <MoneyInput value={t.bonus} onChange={val => setTierMeta('semana', ti, 'bonus', val)} />
                   </div>
                 ))}
               </div>
@@ -418,13 +448,13 @@ export default function Colaboradoras() {
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Editar metas mensais</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Bônus por meta mensal</p>
+              <p className="text-[10px] text-gray-400 mb-2">{metasMes ? 'As metas vêm da página Metas deste mês.' : 'Este mês ainda não tem metas na página Metas — usando os valores padrão.'}</p>
               <div className="grid grid-cols-3 gap-2">
                 {tiersM.map((t, ti) => (
                   <div key={t.label} className="bg-gray-50 rounded-xl p-2 space-y-1">
-                    <p className="text-[10px] text-gray-400 font-semibold">{t.label}</p>
-                    <MoneyInput value={t.meta} onChange={val => setTierMeta('mes', ti, 'meta', val)} />
-                    <p className="text-xs text-green-600 font-semibold text-center">+{fmt(t.bonus)}</p>
+                    <p className="text-[10px] text-gray-400 font-semibold">{t.label} · {fmt(t.meta)}</p>
+                    <MoneyInput value={t.bonus} onChange={val => setTierMeta('mes', ti, 'bonus', val)} />
                   </div>
                 ))}
               </div>
