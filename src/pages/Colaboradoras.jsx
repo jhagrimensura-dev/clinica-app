@@ -4,6 +4,7 @@ import { useLeads } from '../context/LeadsContext'
 import { useClinica } from '../context/ClinicaContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { calcConversaoComercial } from '../lib/conversaoComercial'
 
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
@@ -145,7 +146,7 @@ function gerarCalendario(ano, mes) {
 
 export default function Colaboradoras() {
   const { lancamentos } = useVendas()
-  const { leads } = useLeads()
+  const { getLeadsPorOrigem } = useLeads()
   const { diasSelecionados } = useClinica()
   const { clinicaId } = useAuth()
   const hoje = new Date()
@@ -179,33 +180,8 @@ export default function Colaboradoras() {
       .reduce((acc, l) => acc + (l.valorTratamento || 0) + (l.valorTaxa || 0), 0)
   }, [lancamentos, mes, ano])
 
-// Leads do mês — lê direto das planilhas (fonte confiável, sem acúmulo da tabela leads)
-  const prefixoMes = `${ano}-${String(mes + 1).padStart(2, '0')}-`
-  const novosDoMes = planilhaNovosRows.length
-  const isIndicacao = r => (r.origem || '').toUpperCase().includes('INDICA')
-
-  // Indicações convertidas: pega o maior entre planilha e contexto de leads
-  // (indicações podem estar só no app/Indicações, não na planilha)
-  const indicacoesPlanilha = planilhaNovosRows.filter(r => isIndicacao(r) && (r.agendou || r.vendeu)).length
-  const indicacoesLeads = leads.filter(l => {
-    // aceita origem='indicacao' ou leads_novos com origemCustom contendo 'indica'
-    const isIndica = l.origem === 'indicacao' ||
-      ((l.origem === 'leads_novos' || !l.origem) && (l.origemCustom || '').toUpperCase().includes('INDICA'))
-    if (!isIndica) return false
-    // data ou dataOrigem no mês
-    const dataRef = l.data || l.dataOrigem || ''
-    if (!dataRef.startsWith(prefixoMes)) return false
-    return l.status === 'agendado' || l.status === 'fechado' || l.status === 'conversando'
-  }).length
-  const indicacoesConvertidas = Math.max(indicacoesPlanilha, indicacoesLeads)
-
-  // Novos convertidos = agendou=SIM (Fernanda converte leads em consultas, não em vendas)
-  const novosAgendaram = planilhaNovosRows.filter(r => !isIndicacao(r) && r.agendou).length
-  const novosConvertidos = novosAgendaram + indicacoesConvertidas
-
-  const followAgendados = planilhaFollowRows.filter(r => r.agendou).length
-  const totalLeadsConversao = novosDoMes + followAgendados
-  const totalConvertidosConversao = novosConvertidos + followAgendados
+  const temDadosConversao = planilhaNovosRows.length + planilhaFollowRows.length > 0
+  const conv = calcConversaoComercial({ getLeadsPorOrigem, ano, mes, planilhaRows: planilhaNovosRows, followupRows: planilhaFollowRows })
 
   // Valor total de consultas do mês (valorTaxa)
   const valorConsultasDoMes = useMemo(() => {
@@ -292,7 +268,9 @@ export default function Colaboradoras() {
   const bonusSemanas = useMemo(() => dados.semanas.map(v => calcBonusAcum(v, tiersS)), [dados.semanas, dados.tiers])
   const totalBonusSemanas = bonusSemanas.reduce((a, b) => a + b, 0)
   const bonusMensal = useMemo(() => calcBonusAcum(dados.fatMensal, tiersM), [dados.fatMensal, dados.tiers])
-  const taxaConversao = dados.totalLeads > 0 ? (dados.leadsConvertidos / dados.totalLeads) * 100 : 0
+  const taxaConversao = dados.taxaConversao != null
+    ? dados.taxaConversao
+    : dados.totalLeads > 0 ? (dados.leadsConvertidos / dados.totalLeads) * 100 : 0
   const bonusConversao = useMemo(() => calcConversao(taxaConversao, dados.valorConsultas), [taxaConversao, dados.valorConsultas])
   const taxaRecorrencia = (dados.totalRecorrentes || 0) > 0 ? ((dados.recorrentesAgendados || 0) / dados.totalRecorrentes) * 100 : 0
   const bonusRecorrencia = useMemo(() => calcBonusRecorrencia(dados.totalRecorrentes || 0, dados.recorrentesAgendados || 0, dados.recorrentesFeitos || 0), [dados.totalRecorrentes, dados.recorrentesAgendados, dados.recorrentesFeitos])
@@ -457,9 +435,9 @@ export default function Colaboradoras() {
           {activeTab !== 'Adriele' && <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-sm font-bold text-gray-700">Bônus por Conversão</h2>
-              {totalLeadsConversao > 0 && (
+              {temDadosConversao && (
                 <button onClick={() => {
-                    update({ totalLeads: totalLeadsConversao, leadsConvertidos: totalConvertidosConversao, valorConsultas: valorConsultasDoMes })
+                    update({ taxaConversao: parseFloat(conv.convComercial), convNovos: parseFloat(conv.convNovos), convFollow: parseFloat(conv.convFollow), valorConsultas: valorConsultasDoMes })
                     setRefreshKey(k => k + 1)
                   }}
                   className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-xl transition-colors">
@@ -468,22 +446,22 @@ export default function Colaboradoras() {
                 </button>
               )}
             </div>
-            {totalLeadsConversao > 0 && (
+            {temDadosConversao && (
               <div className="flex items-center gap-2 bg-green-50 border border-green-100 rounded-xl px-3 py-2 mb-3 text-xs text-green-700">
                 <span>✓</span>
-                <span>Encontrado <strong>{novosDoMes} leads novos</strong> + <strong>{followAgendados} follow agendados</strong>{indicacoesConvertidas > 0 ? <> + <strong>{indicacoesConvertidas} indicações agendadas</strong></> : ''} em {MESES[mes]}, sendo <strong>{totalConvertidosConversao} convertidos</strong>.</span>
+                <span>Dashboard de {MESES[mes]}: Novos + Indicação <strong>{conv.convNovos}%</strong> + Follow <strong>{conv.convFollow}%</strong> = <strong>{conv.convComercial}%</strong>.</span>
               </div>
             )}
-            <p className="text-xs text-gray-400 mb-4">% de leads que se tornaram pacientes × valor das consultas</p>
-            <div className="grid grid-cols-3 gap-3 mb-3">
+            <p className="text-xs text-gray-400 mb-4">Taxa de conversão do Dashboard (Novos + Follow + Indicação) × valor das consultas</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Total de leads</label>
-                <input type="number" value={dados.totalLeads || ''} onChange={e => update({ totalLeads: Number(e.target.value) })}
+                <label className="text-xs text-gray-500 mb-1 block">Conversão Novos + Indicação (%)</label>
+                <input type="number" step="0.1" value={dados.convNovos ?? ''} onChange={e => { const v = Number(e.target.value); update({ convNovos: v, taxaConversao: v + (dados.convFollow || 0) }) }}
                   placeholder="0" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-300" />
               </div>
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Leads convertidos</label>
-                <input type="number" value={dados.leadsConvertidos || ''} onChange={e => update({ leadsConvertidos: Number(e.target.value) })}
+                <label className="text-xs text-gray-500 mb-1 block">Conversão Follow (%)</label>
+                <input type="number" step="0.1" value={dados.convFollow ?? ''} onChange={e => { const v = Number(e.target.value); update({ convFollow: v, taxaConversao: (dados.convNovos || 0) + v }) }}
                   placeholder="0" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-300" />
               </div>
               <div>

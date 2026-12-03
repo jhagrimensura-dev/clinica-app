@@ -6,6 +6,7 @@ import { useLeads } from '../context/LeadsContext'
 import { useSocial } from '../context/SocialContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { calcConversaoComercial } from '../lib/conversaoComercial'
 
 export default function Dashboard() {
   const { metaValor, diasAtendimento, metaDiaria } = useClinica()
@@ -99,10 +100,6 @@ export default function Dashboard() {
   const fuRespondeu = leadsFollowUp.filter(l => l.status === 'conversando').length
   // Usa planilha_followup diretamente (mais confiável que leads table para contagem)
   const fuAgendado = followupRows.filter(r => r.agendou).length
-  const fuVendido = followupRows.filter(r => r.vendeu).length
-  const convFollow = followupRows.length > 0
-    ? (((fuAgendado + fuVendido) / followupRows.length) * 100).toFixed(1)
-    : '0.0'
 
   // CAC só conta novos clientes via tráfego pago — consultas tipo Novo no Faturamento
   const cacClientes = lConsultas.filter(l => l.tipo === 'Novo').length
@@ -127,10 +124,8 @@ export default function Dashboard() {
     : '—'
 
   const totalAgendGeral = totalAgendNovos + fuAgendado
-  const convNovos = (leadsNovosReais + leadsIndicacao.length) > 0 ? ((totalAgendNovos / (leadsNovosReais + leadsIndicacao.length)) * 100).toFixed(1) : '0.0'
   const convRecorrencia = recorrentesRows.length > 0 ? ((agendRecorrentes / recorrentesRows.length) * 100).toFixed(1) : '0.0'
-  // Taxa geral: soma das duas taxas (novos + follow)
-  const convComercial = (parseFloat(convNovos) + parseFloat(convFollow)).toFixed(1)
+  const { convNovos, convFollow, convComercial } = calcConversaoComercial({ getLeadsPorOrigem, ano, mes, planilhaRows, followupRows })
 
   const { trafego: trafegoInvestido, seguidores } = getMes(ano, mes)
   const custoLead = leadsNovosReais > 0 && trafegoInvestido > 0 ? trafegoInvestido / leadsNovosReais : 0
