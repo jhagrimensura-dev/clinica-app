@@ -37,3 +37,10 @@ A tabela `agendamentos` ganhou as colunas tipo, hora_fim, paciente_id, profissio
 - Recarregar a página do Clinicorp desloga o usuário.
 - Lotes grandes em memória travam a aba: usar lotes de 100.
 - Depois de um deploy que muda o formato dos dados, quem estiver com o bundle antigo em cache precisa dar Ctrl+F5.
+
+**Correção 2026-12-03 (tarde) — "tudo igual ao Clinicorp".** Comparando a Eliane Sterchile, achamos 3 erros da importação, já corrigidos em todos os pacientes por `scripts/corrigir-clinicorp.mjs <pasta-dos-lotes> --apply`, que usa os `clinicorp_lote_*.json` em Downloads:
+- pacientes que já existiam antes da migração ficavam com o nome, o nascimento e o sexo antigos; foram 415 corrigidos;
+- o valor do orçamento agora é `Amount - DiscountAmount`;
+- a data do orçamento agora é a `ApprovedDate` quando aprovado; foram 2786 ajustados.
+O `import-clinicorp.mjs` já segue essas regras. A agenda foi reimportada de 11/2026 a 12/2027 (`clinicorp_agenda_20261203b.json`).
+O usuário decidiu manter os 21 pacientes antigos duplicados (o mesmo telefone de um paciente do Clinicorp, com o nome escrito diferente) e os 220 que só existem no nosso sistema. Telefone sozinho não identifica a pessoa: há 56 telefones compartilhados entre familiares no próprio Clinicorp. Para casar, use telefone + primeiro nome.

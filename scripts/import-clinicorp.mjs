@@ -83,17 +83,19 @@ for (const p of pacientesIn) {
     endereco: [g.Address, g.AddressNumber].filter(Boolean).join(', ') || null,
     bairro: g.Neighborhood || null, cidade: g.City || null, estado: g.state || null,
   }
-  if (!alvo) Object.assign(cad, {
-    nome: g.Name?.trim() || p.nome, whatsapp: g.MobilePhone || '',
-    nascimento: g.BirthDate ? g.BirthDate.slice(0, 10) : '', sexo: sexo(g.Sex),
-    status: g.Active === 'X' ? 'Ativo' : 'Inativo', anotacoes: '',
+  Object.assign(cad, {
+    nome: g.Name?.trim() || p.nome, whatsapp: g.MobilePhone || alvo?.whatsapp || '',
+    status: g.Active === 'X' ? 'Ativo' : 'Inativo',
   })
+  if (g.BirthDate || !alvo) cad.nascimento = g.BirthDate ? g.BirthDate.slice(0, 10) : ''
+  if (g.Sex || !alvo) cad.sexo = sexo(g.Sex)
+  if (!alvo) cad.anotacoes = ''
 
   const orcs = (p.list_estimates?.list || []).map(e => ({
     id: String(e.id), clinica_id: CLINICA_ID, paciente_id: pacId,
-    data: e.CreateDate || e.Date || null,
+    data: (e.Approved === 'X' && e.ApprovedDate) || e.CreateDate || e.Date || null,
     status: e.Approved === 'X' ? 'Aprovado' : 'Em aberto',
-    valor: e.Amount ?? null,
+    valor: e.Amount != null ? Math.round((e.Amount - (e.DiscountAmount || 0)) * 100) / 100 : null,
     procedimentos: (e.ProcedureList || []).map(x => ({ descricao: x.OperationDescription, valor: x.FinalAmount ?? x.Amount, sessao: x.Session, executado: x.Executed === 'X' })),
     responsavel: e.Treatment?.ApprovedByUserName?.trim() || null,
     raw: e,
