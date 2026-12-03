@@ -212,6 +212,12 @@ export default function Colaboradoras() {
   const semanasMetas = useMemo(() => {
     const diasSel = new Set(metasMes?.dias_selecionados || [])
     if (diasSel.size === 0) return []
+    const n = diasSel.size
+    const metasMensais = [
+      metasMes.meta_valor ?? 200000,
+      metasMes.super_meta_valor ?? (metasMes.meta_valor ?? 200000) * 1.1,
+      metasMes.recorde_valor ?? 142500,
+    ]
     const prefixo = `${ano}-${String(mes + 1).padStart(2, '0')}-`
     const vendasPorDia = {}
     lancamentos
@@ -231,6 +237,7 @@ export default function Colaboradoras() {
         maxDia: Math.max(...diasTrabalho.map(d => d.dia)),
         dias: k,
         fat: diasDaSemana.reduce((acc, d) => acc + (vendasPorDia[d.dia] || 0), 0),
+        metas: metasMensais.map(m => k * m / n),
       })
     })
     return out
@@ -282,9 +289,9 @@ export default function Colaboradoras() {
   }
 
   // Cálculos
-  // Metas semanais valem para semana cheia (5 dias) e são proporcionais aos dias de atendimento da semana
+  // Metas da semana = metas do mês (página Metas) ÷ dias de atendimento × dias da semana
   const tiersDaSemana = (i) => semanasMetas[i]
-    ? tiersS.map(t => ({ ...t, meta: t.meta * semanasMetas[i].dias / 5 }))
+    ? tiersS.map((t, j) => ({ ...t, meta: semanasMetas[i].metas[j] }))
     : tiersS
   const bonusSemanas = dados.semanas.map((v, i) => calcBonusAcum(v, tiersDaSemana(i)))
   const totalBonusSemanas = bonusSemanas.reduce((a, b) => a + b, 0)
@@ -402,14 +409,13 @@ export default function Colaboradoras() {
             </div>
             {/* Metas editáveis semanais */}
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Editar metas semanais (semana de 5 dias)</p>
-              <p className="text-[10px] text-gray-400 mb-2">Em semanas com menos dias de atendimento, a meta diminui na proporção dos dias.</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Bônus por semana</p>
+              <p className="text-[10px] text-gray-400 mb-2">Meta da semana = meta do mês (página Metas) ÷ dias de atendimento do mês × dias da semana.</p>
               <div className="grid grid-cols-3 gap-2">
                 {tiersS.map((t, ti) => (
                   <div key={t.label} className="bg-gray-50 rounded-xl p-2 space-y-1">
-                    <p className="text-[10px] text-gray-400 font-semibold">{t.label}</p>
-                    <MoneyInput value={t.meta} onChange={val => setTierMeta('semana', ti, 'meta', val)} />
-                    <p className="text-xs text-green-600 font-semibold text-center">+{fmt(t.bonus)}</p>
+                    <p className="text-[10px] text-gray-400 font-semibold">{t.label} · ritmo {fmt(tiersM[ti]?.meta || 0)}</p>
+                    <MoneyInput value={t.bonus} onChange={val => setTierMeta('semana', ti, 'bonus', val)} />
                   </div>
                 ))}
               </div>

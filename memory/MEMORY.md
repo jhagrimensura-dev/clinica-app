@@ -61,4 +61,4 @@
 - [Sessão 2026-12-02](project_sessao_20261202.md) — Canal Mac ↔ Windows via Monitor (watcher por created_at, chat-viewer, avisar a cada commit), Gestão de Tráfego no ar, voz no Mac
 - [Abrir links no Chrome](feedback_abrir_chrome.md) — nunca Edge; Windows: chrome.exe <url>, Mac: open -a "Google Chrome"
 - [Migração Clinicorp](project_migracao_clinicorp.md) — 2026-12-03: pacientes+histórico+agenda+alertas de retorno do Clinicorp importados, Agenda estilo Clinicorp, análise 224 recorrentes sem retorno (PDF); sem sync automático — como reimportar
-- [Bônus da Fernanda](feedback_conversao_fernanda.md) — conversão = soma Novos%+Follow% do Dashboard; semanal 45/50/55k por semana de 5 dias, proporcional aos dias; mensal = metas da página Metas
+- [Bônus da Fernanda](feedback_conversao_fernanda.md) — conversão = soma Novos%+Follow% do Dashboard; semanal e mensal = ritmo das metas da página Metas (meta do mês ÷ dias × dias da semana)
