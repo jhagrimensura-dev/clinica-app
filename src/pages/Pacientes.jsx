@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { usePacientes } from '../context/PacientesContext'
 import { useVendas } from '../context/VendasContext'
+import { CadastroClinicorp, OrcamentosPaciente, FinanceiroPaciente, AgendamentosPaciente } from '../components/HistoricoClinicorp'
 
 const FORMAS_PGT = ['PIX', 'Cartão de Crédito', 'Cartão de Débito', 'Dinheiro', 'Transferência', 'Boleto']
 const TIPOS_LANC = ['Consulta', 'Recorrência', 'Pacote', 'Avaliação', 'Retorno', 'Procedimento']
@@ -58,7 +59,7 @@ function ModalPerfilPaciente({ paciente, onClose, onSalvar, onExcluir, lancament
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: '90vh' }}>
+      <div className={`bg-white rounded-2xl shadow-2xl w-full flex flex-col ${['orcamentos','financeiro','agendamentos','perfil'].includes(aba) ? 'max-w-3xl' : 'max-w-lg'}`} style={{ maxHeight: '90vh' }}>
 
         {/* Header */}
         <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
@@ -75,10 +76,10 @@ function ModalPerfilPaciente({ paciente, onClose, onSalvar, onExcluir, lancament
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-100 flex-shrink-0">
-          {[['perfil','👤 Dados'], ['lancamento','➕ Lançamento'], ['historico','📋 Histórico']].map(([k, label]) => (
+        <div className="flex border-b border-gray-100 flex-shrink-0 overflow-x-auto">
+          {[['perfil','👤 Dados'], ['orcamentos','📝 Orçamentos'], ['financeiro','💰 Financeiro'], ['agendamentos','📅 Agendamentos'], ['lancamento','➕ Lançamento'], ['historico','📋 Histórico']].map(([k, label]) => (
             <button key={k} onClick={() => setAba(k)}
-              className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${aba === k ? 'border-b-2 border-brand-400 text-brand-600' : 'text-gray-400 hover:text-gray-600'}`}>
+              className={`flex-1 px-3 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${aba === k ? 'border-b-2 border-brand-400 text-brand-600' : 'text-gray-400 hover:text-gray-600'}`}>
               {label}
             </button>
           ))}
@@ -129,6 +130,7 @@ function ModalPerfilPaciente({ paciente, onClose, onSalvar, onExcluir, lancament
                     className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-300 resize-none" />
                 </div>
               </div>
+              <CadastroClinicorp pacienteId={paciente.id} />
               <div className="flex items-center justify-between pt-1">
                 {confirmando ? (
                   <div className="flex items-center gap-2">
@@ -148,6 +150,10 @@ function ModalPerfilPaciente({ paciente, onClose, onSalvar, onExcluir, lancament
               </div>
             </div>
           )}
+
+          {aba === 'orcamentos' && <div className="p-4 sm:p-6"><OrcamentosPaciente pacienteId={paciente.id} /></div>}
+          {aba === 'financeiro' && <div className="p-4 sm:p-6"><FinanceiroPaciente pacienteId={paciente.id} /></div>}
+          {aba === 'agendamentos' && <div className="p-4 sm:p-6"><AgendamentosPaciente pacienteId={paciente.id} /></div>}
 
           {aba === 'lancamento' && (
             <div className="p-6 space-y-4">
