@@ -59,7 +59,7 @@ function ModalPerfilPaciente({ paciente, onClose, onSalvar, onExcluir, lancament
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-      <div className={`bg-white rounded-2xl shadow-2xl w-full flex flex-col ${['orcamentos','financeiro','agendamentos','perfil'].includes(aba) ? 'max-w-3xl' : 'max-w-lg'}`} style={{ maxHeight: '90vh' }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col" style={{ height: '85vh' }}>
 
         {/* Header */}
         <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
