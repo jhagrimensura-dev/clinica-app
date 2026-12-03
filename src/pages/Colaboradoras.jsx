@@ -13,7 +13,7 @@ const SALARIO_BASE_DEFAULT = 3000
 const TIERS_SEMANA = [
   { label: 'Aceitável', meta: 45000, bonus: 50 },
   { label: 'Ideal',     meta: 50000, bonus: 100 },
-  { label: 'Super Meta',meta: 54450, bonus: 150 },
+  { label: 'Super Meta',meta: 55000, bonus: 150 },
 ]
 
 // Bônus mensal — acumulam
@@ -212,10 +212,6 @@ export default function Colaboradoras() {
   const semanasMetas = useMemo(() => {
     const diasSel = new Set(metasMes?.dias_selecionados || [])
     if (diasSel.size === 0) return []
-    const metaValor = metasMes.meta_valor ?? 200000
-    const superMeta = metasMes.super_meta_valor ?? metaValor * 1.1
-    const recordeValor = metasMes.recorde_valor ?? 142500
-    const n = diasSel.size
     const prefixo = `${ano}-${String(mes + 1).padStart(2, '0')}-`
     const vendasPorDia = {}
     lancamentos
@@ -235,7 +231,6 @@ export default function Colaboradoras() {
         maxDia: Math.max(...diasTrabalho.map(d => d.dia)),
         dias: k,
         fat: diasDaSemana.reduce((acc, d) => acc + (vendasPorDia[d.dia] || 0), 0),
-        metas: [k * metaValor / n, k * superMeta / n, k * recordeValor / n],
       })
     })
     return out
@@ -258,7 +253,7 @@ export default function Colaboradoras() {
     trocarMes(nm, na)
   }
 
-  const tiersS = dados.tiers?.semana || TIERS_SEMANA
+  const tiersS = (dados.tiers?.semana || TIERS_SEMANA).map((t, j) => j === 2 && t.meta === 54450 ? { ...t, meta: 55000 } : t)
   const tiersMBase = dados.tiers?.mes || TIERS_MES
   const tiersM = metasMes
     ? (() => {
@@ -287,9 +282,7 @@ export default function Colaboradoras() {
   }
 
   // Cálculos
-  const tiersDaSemana = (i) => semanasMetas[i]
-    ? [['Ideal', 0], ['Meta', 1], ['Super', 2]].map(([label, j]) => ({ label, meta: semanasMetas[i].metas[j], bonus: tiersS[j].bonus }))
-    : tiersS
+  const tiersDaSemana = () => tiersS
   const bonusSemanas = dados.semanas.map((v, i) => calcBonusAcum(v, tiersDaSemana(i)))
   const totalBonusSemanas = bonusSemanas.reduce((a, b) => a + b, 0)
   const bonusMensal = calcBonusAcum(dados.fatMensal, tiersM)
@@ -406,13 +399,13 @@ export default function Colaboradoras() {
             </div>
             {/* Metas editáveis semanais */}
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Bônus por semana</p>
-              <p className="text-[10px] text-gray-400 mb-2">As metas de cada semana vêm da página Metas (ideal, meta e super, proporcionais aos dias de atendimento).</p>
+              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Editar metas semanais</p>
               <div className="grid grid-cols-3 gap-2">
                 {tiersS.map((t, ti) => (
                   <div key={t.label} className="bg-gray-50 rounded-xl p-2 space-y-1">
-                    <p className="text-[10px] text-gray-400 font-semibold">{['Ideal', 'Meta', 'Super'][ti]}</p>
-                    <MoneyInput value={t.bonus} onChange={val => setTierMeta('semana', ti, 'bonus', val)} />
+                    <p className="text-[10px] text-gray-400 font-semibold">{t.label}</p>
+                    <MoneyInput value={t.meta} onChange={val => setTierMeta('semana', ti, 'meta', val)} />
+                    <p className="text-xs text-green-600 font-semibold text-center">+{fmt(t.bonus)}</p>
                   </div>
                 ))}
               </div>
