@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import DRETrafego from '../components/DRETrafego'
 import { supabase } from '../lib/supabase'
 
 const GRAPH = 'https://graph.facebook.com/v21.0'
@@ -186,6 +187,8 @@ export default function GestaoTrafego() {
           <Card label="Vendas" value={r.vendas.length} sub={r.vendas.length ? `CAC ${brl(r.gasto / r.vendas.length)}` : 'CAC —'} cor={r.vendas.length ? 'text-green-600' : 'text-red-600'} />
           <Card label="Vendido / ROAS" value={brl(r.vendido)} sub={r.gasto ? `ROAS ${(r.vendido / r.gasto).toFixed(2)}x` : null} cor={r.vendido >= r.gasto ? 'text-green-600' : 'text-red-600'} />
         </div>
+
+        <DRETrafego config={config} mes={mes} ano={ano} />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="bg-white rounded-xl border border-gray-100 p-3 sm:p-4">
