@@ -87,8 +87,9 @@ export default function StoriesInstagram({ mes, ano }) {
   const pico = stories.reduce((m, s) => (!m || (s.views || 0) > (m.views || 0) ? s : m), null)
   const porHora = mediaPor(stories, 'hora').sort((a, b) => a.k - b.k)
   const porDia = mediaPor(stories, 'dia').sort((a, b) => a.k - b.k)
-  const melhorHora = [...porHora].sort((a, b) => b.media - a.media)[0]
-  const melhorDia = [...porDia].sort((a, b) => b.media - a.media)[0]
+  const confiaveis = arr => (arr.some(i => i.qtd >= 3) ? arr.filter(i => i.qtd >= 3) : arr)
+  const melhorHora = [...confiaveis(porHora)].sort((a, b) => b.media - a.media)[0]
+  const melhorDia = [...confiaveis(porDia)].sort((a, b) => b.media - a.media)[0]
 
   return (
     <div className="mb-6">
@@ -119,7 +120,7 @@ export default function StoriesInstagram({ mes, ano }) {
             <div className="bg-white rounded-2xl border border-gray-100 p-4"><p className="text-xs text-gray-500">Stories</p><p className="text-xl font-bold text-gray-800">{stories.length}</p><p className="text-xs text-gray-400">{n(total)} visualizações</p></div>
             <div className="bg-white rounded-2xl border border-gray-100 p-4"><p className="text-xs text-gray-500">Média por story</p><p className="text-xl font-bold text-gray-800">{n(Math.round(media))}</p></div>
             <div className="bg-white rounded-2xl border border-gray-100 p-4"><p className="text-xs text-gray-500">Pico</p><p className="text-xl font-bold text-gray-800">{n(pico?.views)}</p><p className="text-xs text-gray-400">{pico?.label}</p></div>
-            <div className="bg-white rounded-2xl border border-gray-100 p-4"><p className="text-xs text-gray-500">Melhor horário / dia</p><p className="text-xl font-bold text-gray-800">{melhorHora ? `${melhorHora.k}h` : '—'} · {melhorDia ? DIAS[melhorDia.k] : '—'}</p><p className="text-xs text-gray-400">maior média de visualizações</p></div>
+            <div className="bg-white rounded-2xl border border-gray-100 p-4"><p className="text-xs text-gray-500">Melhor horário / dia</p><p className="text-xl font-bold text-gray-800">{melhorHora ? `${melhorHora.k}h` : '—'} · {melhorDia ? DIAS[melhorDia.k] : '—'}</p><p className="text-xs text-gray-400">maior média (mín. 3 stories)</p></div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
