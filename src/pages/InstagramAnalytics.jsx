@@ -1632,6 +1632,8 @@ export default function InstagramAnalytics() {
         </div>
       )}
 
+      <PainelOrganico leads={leads} mes={mesPainel} ano={anoPainel} navMes={navMes} igConfig={igConfig} onOpenSetup={() => setShowIGSetup(true)} />
+
       {/* Loading skeleton */}
       {loading && !overview && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 animate-pulse">
