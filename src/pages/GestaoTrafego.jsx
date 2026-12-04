@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import DRETrafego from '../components/DRETrafego'
 import { supabase } from '../lib/supabase'
+import TimeTrafegoIA from '../components/TimeTrafegoIA'
 
 const GRAPH = 'https://graph.facebook.com/v21.0'
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
@@ -52,6 +53,7 @@ export default function GestaoTrafego() {
   const [erros, setErros] = useState([])
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(false)
+  const [aba, setAba] = useState('painel')
 
   useEffect(() => {
     supabase.from('configuracoes').select('valor').eq('chave', 'instagram_ads_config').maybeSingle()
@@ -74,11 +76,11 @@ export default function GestaoTrafego() {
       let orc = 0
       await Promise.all(contas.map(async a => {
         try {
-          const rows = await graph(`${GRAPH}/act_${a.id}/insights?level=ad&fields=campaign_name,adset_name,ad_name,ad_id,objective,spend,impressions,clicks,ctr,actions&time_range=${tr}&limit=500&access_token=${config.token}`)
+          const rows = await graph(`${GRAPH}/act_${a.id}/insights?level=ad&fields=campaign_name,adset_name,ad_name,ad_id,objective,spend,impressions,clicks,ctr,frequency,actions&time_range=${tr}&limit=500&access_token=${config.token}`)
           rows.forEach(r => todos.push({
             conta: a.label, campanha: r.campaign_name, anuncio: r.ad_name, id: r.ad_id,
             tipo: tipoCampanha(r.objective, r.campaign_name || ''),
-            gasto: +r.spend || 0, ctr: +r.ctr || 0,
+            gasto: +r.spend || 0, ctr: +r.ctr || 0, frequencia: +r.frequency || 0,
             conversas: +(r.actions?.find(x => x.action_type === CONV)?.value || 0),
           }))
           const eff = encodeURIComponent('["ACTIVE"]')
@@ -172,7 +174,15 @@ export default function GestaoTrafego() {
         </div>
       </div>
 
-      {loading ? <p className="text-sm text-gray-400">Carregando…</p> : <>
+      <div className="flex gap-1 border-b border-gray-200">
+        {[['painel', 'Painel'], ['ia', 'Time de IA']].map(([id, nome]) => (
+          <button key={id} onClick={() => setAba(id)} className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 ${aba === id ? 'border-gray-800 text-gray-800' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>{nome}</button>
+        ))}
+      </div>
+
+      {loading ? <p className="text-sm text-gray-400">Carregando…</p> : aba === 'ia' ? (
+        <TimeTrafegoIA config={config} ads={ads} leads={leads} periodo={`${MESES[mes]} ${ano}`} />
+      ) : <>
         {alertas.length > 0 && (
           <div className="bg-red-50 border border-red-100 rounded-xl p-3 sm:p-4 space-y-1">
             {alertas.map((a, i) => <p key={i} className="text-sm text-red-700">⚠️ {a}</p>)}
