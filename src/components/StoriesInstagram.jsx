@@ -74,7 +74,7 @@ export default function StoriesInstagram({ mes, ano }) {
   const sincronizar = async () => {
     setSincronizando(true); setMsg('')
     try {
-      const r = await fetch('/api/sync-stories')
+      const r = await fetch('/api/instagram-sync?tipo=stories')
       const j = await r.json()
       setMsg(r.ok ? `${j.stories} stories no ar atualizados` : `Erro: ${j.error}`)
       await carregar()
