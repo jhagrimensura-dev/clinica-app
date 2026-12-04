@@ -226,6 +226,7 @@ function MobileDrawer({ active, setActive, onClose, signOut, isFuncionario, inic
       { id: 'planilha_recorrentes', label: 'Recorrentes',  icon: 'planilha' },
     ]},
     { label: null, items: [{ id: 'analisador_transcricoes', label: 'Análise de Conversas', icon: 'ia' }] },
+    ...(!isFuncionario ? [{ label: null, items: [{ id: 'assistente_ia', label: 'Assistente IA', icon: 'ia' }] }] : []),
   ]
 
   return (
@@ -337,6 +338,12 @@ export default function Sidebar({ active, setActive, isOpen, onToggle }) {
             item={{ id: 'analisador_transcricoes', label: 'Análise de Conversas', icon: 'ia' }}
             active={active} setActive={setActive}
           />
+          {!isFuncionario && (
+            <FlyoutItem
+              item={{ id: 'assistente_ia', label: 'Assistente IA', icon: 'ia' }}
+              active={active} setActive={setActive}
+            />
+          )}
         </nav>
         <div className="w-8 h-px bg-gray-100 mb-2" />
         <div className="flex flex-col gap-1 items-center">

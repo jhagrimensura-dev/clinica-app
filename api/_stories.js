@@ -45,6 +45,10 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: e.message })
   }
 
+  const ids = stories.map(s => s.id)
+  const { data: jaTem } = ids.length ? await supabase.from('instagram_stories').select('id').in('id', ids).not('imagem_path', 'is', null) : { data: [] }
+  const comImagem = new Set((jaTem || []).map(r => r.id))
+
   const rows = []
   const erros = []
   for (const s of stories) {
@@ -70,11 +74,25 @@ export default async function handler(req, res) {
         if (['tap_forward', 'tap_back', 'tap_exit', 'swipe_forward'].includes(k)) row[k] = r.value || 0
       }
     } catch (e) { erros.push(`${s.id} navigation: ${e.message}`) }
+    if (!comImagem.has(s.id)) {
+      const url = s.media_type === 'VIDEO' ? s.thumbnail_url : s.media_url
+      if (url) {
+        try {
+          const img = await fetch(url)
+          if (!img.ok) throw new Error(`HTTP ${img.status}`)
+          const buf = Buffer.from(await img.arrayBuffer())
+          const path = `${s.id}.jpg`
+          const { error } = await supabase.storage.from('stories').upload(path, buf, { contentType: img.headers.get('content-type') || 'image/jpeg', upsert: true })
+          if (error) throw new Error(error.message)
+          row.imagem_path = path
+        } catch (e) { erros.push(`${s.id} imagem: ${e.message}`) }
+      }
+    }
     rows.push(row)
   }
 
   if (rows.length) {
-    const { error } = await supabase.from('instagram_stories').upsert(rows, { onConflict: 'id' })
+    const { error } = await supabase.from('instagram_stories').upsert(rows, { onConflict: 'id', defaultToNull: false })
     if (error) return res.status(500).json({ error: error.message })
   }
 

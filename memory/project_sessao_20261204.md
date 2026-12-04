@@ -16,3 +16,6 @@ metadata:
 **How to apply:** não precisa mais juntar funções em api/. Ao fazer deploy com o WIP do Time de IA não commitado, stash dele antes (`git stash push -u -- <arquivos>`).
 
 - Histórico de stories: 376 stories de 04/11–03/12 importados do CSV do Business Suite (Insights → Exportar dados → Instagram → Stories), via SQL Editor. Horários do CSV vêm em horário do Pacífico (PST = UTC−8). Tabela com 380 stories em 2026-12-04. Usuário quer os stories guardados para sempre (não apagar).
+
+- **Assistente IA** (menu lateral, só admin; `src/pages/assistenteIA.jsx` + `api/assistente.js`): chat com Claude Opus 5.5 via SDK `@anthropic-ai/sdk` (tool use manual, fallbacks "default"), só leitura. Ferramentas: buscar_stories, ver_imagens_stories (imagens do Storage em base64), seguidores_instagram, leads_planilha, vendas, anuncios_meta. Conversa fica no localStorage. Backend confere JWT e bloqueia `funcao = Funcionário`.
+- Stories agora guardam imagem (foto ou capa do vídeo) no bucket privado `stories` do Supabase Storage (`imagem_path`), a partir de 04/12/2026. Colunas `legenda` e `imagem_path` adicionadas (supabase/instagram_stories_v2.sql). 181 dos 376 stories antigos ganharam legenda do CSV; antigos não têm imagem.

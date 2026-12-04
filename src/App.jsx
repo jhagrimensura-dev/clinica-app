@@ -64,6 +64,7 @@ import PlanilhaLeads from './pages/PlanilhaLeads'
 import PlanilhaFollowUp from './pages/PlanilhaFollowUp'
 import PlanilhaRecorrentes from './pages/PlanilhaRecorrentes'
 import AnalisadorTranscricoes from './pages/analisadorTranscricoes'
+import AssistenteIA from './pages/assistenteIA'
 import Estoque from './pages/Estoque'
 import Reunioes from './pages/Reunioes'
 import GestaoTrafego from './pages/GestaoTrafego'
@@ -270,6 +271,7 @@ case 'whatsapp_canal': return <PagePlaceholder title="WhatsApp" />
       case 'planilha_followup': return <PlanilhaFollowUp />
       case 'planilha_recorrentes': return <PlanilhaRecorrentes />
       case 'analisador_transcricoes': return <AnalisadorTranscricoes />
+      case 'assistente_ia': return <AssistenteIA />
       case 'estoque': return <Estoque />
       case 'pacientes': return <Pacientes />
       case 'relatorios': return <Relatorios />
