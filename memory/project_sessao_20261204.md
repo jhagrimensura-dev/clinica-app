@@ -14,3 +14,5 @@ metadata:
 
 **Why:** Vercel virou Pro em 2026-12-04 (antes Hobby, limite 12 funções) — crons de hora em hora liberados; stories rodam a cada 1h. Usuário NÃO quer remover as funções zapi-*.
 **How to apply:** não precisa mais juntar funções em api/. Ao fazer deploy com o WIP do Time de IA não commitado, stash dele antes (`git stash push -u -- <arquivos>`).
+
+- Histórico de stories: 376 stories de 04/11–03/12 importados do CSV do Business Suite (Insights → Exportar dados → Instagram → Stories), via SQL Editor. Horários do CSV vêm em horário do Pacífico (PST = UTC−8). Tabela com 380 stories em 2026-12-04. Usuário quer os stories guardados para sempre (não apagar).
