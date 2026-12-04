@@ -37,6 +37,10 @@ export function AuthProvider({ children }) {
   // Busca o ID master da clínica — todos os usuários usam o mesmo
   useEffect(() => {
     if (!session?.user) return
+    if (session.user.user_metadata?.clinica_id) {
+      setClinicaId(session.user.user_metadata.clinica_id)
+      return
+    }
     supabase.from('clinica_master').select('admin_id').single()
       .then(({ data }) => {
         if (data?.admin_id) setClinicaId(data.admin_id)
