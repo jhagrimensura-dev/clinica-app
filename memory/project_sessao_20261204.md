@@ -12,5 +12,5 @@ metadata:
 - Quadro "Métricas de Eficiência e Conversão + Resumo Financeiro" (cópia do DRE da Lumynos, gestor de tráfego) em Gestão de Tráfego — `src/components/DRETrafego.jsx`; overrides manuais em `configuracoes.dre_trafego_ANO_MES`.
 - Token IG reconectado pelo usuário em 2026-12-04 (o anterior expirou em 09/07/2026). Ele colou o token no chat — sugerido trocar depois.
 
-**Why:** Vercel é Hobby (limite 12 funções). Com `api/time-trafego.js` (WIP Time de IA, ainda sem commit) fica exatamente 12. Usuário NÃO quer remover as funções zapi-*; avaliando Vercel Pro (US$ 20/mês).
-**How to apply:** nova função em api/ exige juntar handlers (prefixo `_` não conta) ou plano Pro. Ao fazer deploy com o WIP do Time de IA não commitado, stash dele antes (`git stash push -u -- <arquivos>`).
+**Why:** Vercel virou Pro em 2026-12-04 (antes Hobby, limite 12 funções) — crons de hora em hora liberados; stories rodam a cada 1h. Usuário NÃO quer remover as funções zapi-*.
+**How to apply:** não precisa mais juntar funções em api/. Ao fazer deploy com o WIP do Time de IA não commitado, stash dele antes (`git stash push -u -- <arquivos>`).

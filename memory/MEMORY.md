@@ -63,4 +63,4 @@
 - [Migração Clinicorp](project_migracao_clinicorp.md) — 2026-12-03: pacientes+histórico+agenda+alertas de retorno do Clinicorp importados, Agenda estilo Clinicorp, análise 224 recorrentes sem retorno (PDF); sem sync automático — como reimportar
 - [Bônus da Fernanda](feedback_conversao_fernanda.md) — conversão = soma Novos%+Follow% do Dashboard; semanal e mensal = ritmo das metas da página Metas (meta do mês ÷ dias × dias da semana)
 - [Sessão 2026-12-03](project_sessao_20261203.md) — correção dos dados do Clinicorp, ficha do paciente, bônus Fernanda; PENDENTE: regra da recorrência da Adriele, Roberta Teles 2x, Paciente Modelo no mensal
-- [Sessão 2026-12-04](project_sessao_20261204.md) — Painel Orgânico de volta, stories + seguidores automáticos (api/instagram-sync), quadro DRE na Gestão de Tráfego, Vercel Hobby no limite de 12 funções
+- [Sessão 2026-12-04](project_sessao_20261204.md) — Painel Orgânico de volta, stories + seguidores automáticos (api/instagram-sync), quadro DRE na Gestão de Tráfego, Vercel virou Pro (stories 1h)

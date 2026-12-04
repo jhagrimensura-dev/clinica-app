@@ -95,7 +95,7 @@ export default function StoriesInstagram({ mes, ano }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 className="text-base font-bold text-gray-800">Stories</h2>
-          <p className="text-xs text-gray-400">Salvos automaticamente a cada 4h enquanto estão no ar (a API só libera dados nas 24h do story)</p>
+          <p className="text-xs text-gray-400">Salvos automaticamente a cada 1h enquanto estão no ar (a API só libera dados nas 24h do story)</p>
         </div>
         <div className="flex items-center gap-2">
           {msg && <span className="text-xs text-gray-500">{msg}</span>}
