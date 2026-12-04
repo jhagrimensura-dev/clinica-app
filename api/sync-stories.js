@@ -1,0 +1,82 @@
+import { createClient } from '@supabase/supabase-js'
+
+const GRAPH = 'https://graph.facebook.com/v21.0'
+
+async function graph(path, token) {
+  const r = await fetch(`${GRAPH}${path}${path.includes('?') ? '&' : '?'}access_token=${token}`)
+  const j = await r.json()
+  if (j.error) throw new Error(j.error.message)
+  return j
+}
+
+function valor(data, nome) {
+  const m = (data || []).find(x => x.name === nome)
+  if (!m) return 0
+  return m.total_value?.value ?? m.values?.[0]?.value ?? 0
+}
+
+export default async function handler(req, res) {
+  const authHeader = req.headers['authorization']
+  const cronSecret = process.env.CRON_SECRET
+  if (cronSecret && authHeader && authHeader !== `Bearer ${cronSecret}`) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+
+  const supabase = createClient(
+    process.env.SUPABASE_URL || 'https://cojduxlqjwskfqqfximo.supabase.co',
+    process.env.SUPABASE_SERVICE_KEY
+  )
+
+  let clinicaId = process.env.CLINICA_ID
+  if (!clinicaId) {
+    const { data } = await supabase.from('clinica_master').select('admin_id').limit(1).maybeSingle()
+    clinicaId = data?.admin_id
+  }
+  if (!clinicaId) return res.status(500).json({ error: 'clinica_id não encontrado' })
+
+  const { data: cfgRow } = await supabase.from('configuracoes').select('valor').eq('chave', 'instagram_graph_config').maybeSingle()
+  const { userId, token } = cfgRow?.valor || {}
+  if (!userId || !token) return res.status(400).json({ error: 'Instagram não configurado' })
+
+  let stories
+  try {
+    stories = (await graph(`/${userId}/stories?fields=id,media_type,media_url,thumbnail_url,permalink,timestamp&limit=100`, token)).data || []
+  } catch (e) {
+    return res.status(502).json({ error: e.message })
+  }
+
+  const rows = []
+  const erros = []
+  for (const s of stories) {
+    const row = {
+      id: s.id,
+      clinica_id: clinicaId,
+      publicado_em: s.timestamp,
+      media_type: s.media_type,
+      permalink: s.permalink,
+      thumbnail_url: s.thumbnail_url || s.media_url || null,
+      atualizado_em: new Date().toISOString(),
+    }
+    try {
+      const ins = await graph(`/${s.id}/insights?metric=views,reach,replies,shares,follows,profile_visits,total_interactions`, token)
+      for (const k of ['views', 'reach', 'replies', 'shares', 'follows', 'profile_visits', 'total_interactions']) row[k] = valor(ins.data, k)
+    } catch (e) { erros.push(`${s.id}: ${e.message}`); continue }
+    for (const k of ['tap_forward', 'tap_back', 'tap_exit', 'swipe_forward']) row[k] = 0
+    try {
+      const nav = await graph(`/${s.id}/insights?metric=navigation&breakdown=story_navigation_action_type`, token)
+      const results = nav.data?.[0]?.total_value?.breakdowns?.[0]?.results || []
+      for (const r of results) {
+        const k = r.dimension_values?.[0]
+        if (['tap_forward', 'tap_back', 'tap_exit', 'swipe_forward'].includes(k)) row[k] = r.value || 0
+      }
+    } catch (e) { erros.push(`${s.id} navigation: ${e.message}`) }
+    rows.push(row)
+  }
+
+  if (rows.length) {
+    const { error } = await supabase.from('instagram_stories').upsert(rows, { onConflict: 'id' })
+    if (error) return res.status(500).json({ error: error.message })
+  }
+
+  return res.status(200).json({ ok: true, stories: rows.length, erros })
+}

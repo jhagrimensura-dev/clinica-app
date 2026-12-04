@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useLeads } from '../context/LeadsContext'
 import { useFinanceiro } from '../context/FinanceiroContext'
 import { supabase } from '../lib/supabase'
+import StoriesInstagram from '../components/StoriesInstagram'
 
 const GRAPH_BASE = 'https://graph.facebook.com/v21.0'
 
@@ -1633,6 +1634,7 @@ export default function InstagramAnalytics() {
       )}
 
       <PainelOrganico leads={leads} mes={mesPainel} ano={anoPainel} navMes={navMes} igConfig={igConfig} onOpenSetup={() => setShowIGSetup(true)} />
+      <StoriesInstagram mes={mesPainel} ano={anoPainel} />
 
       {/* Loading skeleton */}
       {loading && !overview && (
