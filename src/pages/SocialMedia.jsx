@@ -554,6 +554,14 @@ export default function SocialMedia() {
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-gray-800 truncate">{t.texto}</p>
                             {t.horario && <p className="text-xs text-gray-400">🕐 {t.horario}</p>}
+                            {t.inspiracao && (
+                              <button
+                                type="button"
+                                onClick={e => { e.stopPropagation(); window.open(t.inspiracao.startsWith('http') ? t.inspiracao : `https://${t.inspiracao}`, '_blank') }}
+                                className="text-xs text-brand-500 hover:underline flex items-center gap-1 mt-0.5">
+                                🔗 Ver inspiração
+                              </button>
+                            )}
                           </div>
                           <button
                             onClick={(e) => avancarStatusTarefa(modalRotina.dateKey, t.id, e)}
@@ -604,6 +612,23 @@ export default function SocialMedia() {
                     placeholder="Observações..."
                     rows={2}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-400 resize-none" />
+                  <div className="relative">
+                    <input type="text" value={formRotina.inspiracao}
+                      onChange={e => setFormRotina(f => ({ ...f, inspiracao: e.target.value }))}
+                      placeholder="🔗 Link de inspiração (Instagram, TikTok...)"
+                      className={`w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-400 ${formRotina.inspiracao ? 'pr-9' : ''}`} />
+                    {formRotina.inspiracao && (
+                      <button
+                        type="button"
+                        onClick={() => window.open(formRotina.inspiracao.startsWith('http') ? formRotina.inspiracao : `https://${formRotina.inspiracao}`, '_blank')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-brand-500 hover:text-brand-700"
+                        title="Abrir link">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M14 3h7m0 0v7m0-7L10 14M5 5H3a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-2" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                   <button onClick={adicionarTarefaRotina} disabled={!formRotina.texto.trim() || !formRotina.tipo}
                     className="w-full bg-brand-500 hover:bg-brand-600 disabled:opacity-40 text-white text-sm font-semibold py-2 rounded-xl transition-colors">
                     Adicionar tarefa
