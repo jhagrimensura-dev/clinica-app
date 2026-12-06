@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLeads } from '../context/LeadsContext'
-import { useFinanceiro } from '../context/FinanceiroContext'
 import { supabase } from '../lib/supabase'
 import StoriesInstagram from '../components/StoriesInstagram'
 
@@ -1262,11 +1261,15 @@ function CriativosSection({ mes, ano, igConfig, onOpenSetup, boostedPermalinks }
 
 export default function InstagramAnalytics() {
   const { leads } = useLeads()
-  const { mes: mesFinanceiro, ano: anoFinanceiro } = useFinanceiro()
   const [mesPainel, setMesPainel] = useState(new Date().getMonth())
   const [anoPainel, setAnoPainel] = useState(new Date().getFullYear())
   const navMes = (delta) => {
-    setMesPainel(m => { let nm = m + delta, na = anoPainel; if (nm < 0) { nm = 11; na-- } if (nm > 11) { nm = 0; na++ } setAnoPainel(na); return nm })
+    setMesPainel(m => {
+      let nm = m + delta
+      if (nm < 0) { setAnoPainel(a => a - 1); return 11 }
+      if (nm > 11) { setAnoPainel(a => a + 1); return 0 }
+      return nm
+    })
   }
   const [igConfig, setIGConfig] = useState(() => loadIGConfig())
   const [showIGSetup, setShowIGSetup] = useState(false)
