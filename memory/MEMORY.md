@@ -64,3 +64,4 @@
 - [Bônus da Fernanda](feedback_conversao_fernanda.md) — conversão = soma Novos%+Follow% do Dashboard; semanal e mensal = ritmo das metas da página Metas (meta do mês ÷ dias × dias da semana)
 - [Sessão 2026-12-03](project_sessao_20261203.md) — correção dos dados do Clinicorp, ficha do paciente, bônus Fernanda; PENDENTE: regra da recorrência da Adriele, Roberta Teles 2x, Paciente Modelo no mensal
 - [Sessão 2026-12-04](project_sessao_20261204.md) — Painel Orgânico de volta, stories + seguidores automáticos (api/instagram-sync), quadro DRE na Gestão de Tráfego, Vercel virou Pro (stories 1h), Assistente IA (chat admin com Claude lendo stories+imagens, seguidores, leads, vendas, anúncios), stories salvam imagem+legenda
+- [Sessão 2026-12-07](project_sessao_20261207.md) — funcionárias sem ver dados: user_metadata.clinica_id errado (85566d10-db9c…) → corrigido p/ 0154f340-…; checar isso primeiro se usuário "não vê nada"
