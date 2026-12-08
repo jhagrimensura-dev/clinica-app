@@ -822,16 +822,21 @@ export default function InboxWhatsApp({ contaId }) {
     setErro(null)
     try {
       // Busca Z-API (mais recentes) e histórico do Supabase em paralelo
-      const [data, supaHist] = await Promise.all([
-        zapiFetch(contaAtiva, 'chats?page=1&pageSize=100'),
+      // Z-API pode falhar — histórico do Supabase sempre carrega
+      const [zapiResult, supaHist] = await Promise.all([
+        zapiFetch(contaAtiva, 'chats?page=1&pageSize=100').catch(e => ({ _erro: e.message })),
         supabase.from('whatsapp_mensagens')
           .select('phone, nome_contato, timestamp_ms')
           .eq('instancia_id', contaAtiva.instanciaId)
           .order('timestamp_ms', { ascending: false })
           .limit(500),
       ])
+      const zapiOk = !zapiResult?._erro
+      const data = zapiOk ? zapiResult : []
       const novaLista = normalizeChats(data, contaAtiva.nome)
-      if (novaLista.length === 0 && data && !Array.isArray(data) && !Array.isArray(data?.value)) {
+      if (!zapiOk) {
+        setErro(`WhatsApp offline: ${zapiResult._erro?.slice(0, 80)}`)
+      } else if (novaLista.length === 0 && data && !Array.isArray(data) && !Array.isArray(data?.value)) {
         setErro(`Z-API: ${JSON.stringify(data).slice(0, 120)}`)
       } else {
         setErro(null)
