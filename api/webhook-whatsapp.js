@@ -141,9 +141,16 @@ export default async function handler(req, res) {
           console.log('[WH-SENT]', JSON.stringify({ chatName, resolvedPhone: foundPhone }))
           phone = foundPhone
         } else {
-          // Não conseguiu resolver o telefone real — descarta para não salvar com hash errado
-          console.log('[WH-SENT-NORESOLVE-SKIP]', JSON.stringify({ chatName, rawChatId }))
-          return res.status(200).json({ ok: true, skipped: true })
+          // Não resolveu o telefone real — salva com o hash @lid como phone.
+          // As mensagens recebidas desse mesmo contato também usam o rawChatId como phone,
+          // então ambos aparecem na mesma conversa no inbox.
+          const hashPhone = rawChatId || rawPhone.replace(/@.*/, '')
+          if (!hashPhone) {
+            console.log('[WH-SENT-NORESOLVE-SKIP]', JSON.stringify({ chatName, rawChatId }))
+            return res.status(200).json({ ok: true, skipped: true })
+          }
+          console.log('[WH-SENT-NORESOLVE-HASH]', JSON.stringify({ chatName, hashPhone }))
+          phone = hashPhone
         }
       } catch (_) {}
     }
