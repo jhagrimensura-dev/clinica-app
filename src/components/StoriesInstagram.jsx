@@ -77,7 +77,7 @@ function Galeria({ stories: todos, urls }) {
           ))}
         </div>
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1">
         {grupos.map(([titulo, lista]) => (
           <div key={titulo}>
             <p className="text-xs text-gray-400 mb-2 capitalize">{titulo} · {lista.length}</p>
@@ -222,9 +222,9 @@ export default function StoriesInstagram({ mes, ano }) {
 
           <Galeria stories={stories} urls={urls} />
 
-          <div className="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-auto max-h-[480px]">
             <table className="w-full text-xs min-w-[720px]">
-              <thead className="bg-gray-50 text-gray-500">
+              <thead className="bg-gray-50 text-gray-500 sticky top-0 z-10">
                 <tr>
                   <th className="text-left p-2">Story</th>
                   <th className="text-right p-2">Visualizações</th>
