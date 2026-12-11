@@ -10,3 +10,8 @@ metadata:
 - **Mac dizia "não posso mexer"** → criado memoria-projetos/COMO-MEXER.md (claude --chrome, SQL Editor, env pull, deploy) e mensagem enviada ao Mac.
 - **PC Windows lento:** i5-13400F, 16 GB, SSD ok. Causas: ligado há 1 mês sem reiniciar, Windows Update pendente (TiWorker), Chrome+VS Code ~3 GB cada. Removidos da inicialização (HKCU Run): Edge AutoLaunch e Adobe Acrobat Synchronizer; backup em Documents\backup-inicializacao.reg. Recomendado reiniciar e desligar "Aumento de inicialização" no Edge.
 - Lição: na sessão anterior o pedido se perdeu ao reiniciar — quando o usuário disser "faz o que eu pedi", ler a transcrição anterior em ~/.claude/projects/C--Users-User-clinica-app/*.jsonl antes de perguntar.
+- **Checagem PC (tarde):** sem vírus (Kaspersky ativo), tudo ok. AnyDesk: atalho removido do Startup comum; serviço AnyDesk segue automático (usuário quis manter).
+- **Checagem clínica:** site/deploys/WhatsApp/planilha ok. **Token Instagram expirou 06/12** → stories/seguidores parados; usuário precisa reconectar em Configurações. Ofereci renovação automática do token (sem resposta ainda).
+- **db_max_rows = 5000** aplicado no Supabase da clínica (antes 1000).
+- **Supabase CLI logado no PC Windows** (login interativo feito pelo usuário numa janela PowerShell própria; `!` não serve, não é TTY). Rodar SQL sem Chrome: `npx supabase db query --remote=cojduxlqjwskfqqfximo --read-only "..."` (xau-journal = iuadvcoecedoelbymsli). Escrita exige `--yes` → confirmar com o usuário antes.
+- Chrome extension às vezes presa a outra sessão Claude; conecta após usuário clicar no ícone do Claude no Chrome.
