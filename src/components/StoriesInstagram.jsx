@@ -56,12 +56,17 @@ function Galeria({ stories: todos, urls }) {
   const semImagem = todos.length - stories.length
   if (!stories.length) return null
 
+  const diaDe = s => new Date(s.publicado_em).toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' })
+  const pontos = s => (s.replies || 0) + (s.shares || 0) + (s.profile_visits || 0) + (s.follows || 0)
+  const porDia = todos.reduce((g, s) => ((g[diaDe(s)] = g[diaDe(s)] || []).push(s), g), {})
+  const destaques = new Set()
+  Object.values(porDia).forEach(lista => {
+    const media = lista.reduce((a, s) => a + pontos(s), 0) / lista.length
+    lista.forEach(s => { if (pontos(s) >= 2 && pontos(s) >= media * 2) destaques.add(s.id) })
+  })
+
   const grupos = ordem === 'data'
-    ? Object.entries(stories.reduce((g, s) => {
-        const dia = new Date(s.publicado_em).toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' })
-        ;(g[dia] = g[dia] || []).push(s)
-        return g
-      }, {}))
+    ? Object.entries(stories.reduce((g, s) => ((g[diaDe(s)] = g[diaDe(s)] || []).push(s), g), {}))
     : [[`Ordenado por ${ORDENS[ordem].toLowerCase()}`, [...stories].sort((a, b) => (b[ordem] || 0) - (a[ordem] || 0))]]
 
   return (
@@ -69,6 +74,7 @@ function Galeria({ stories: todos, urls }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <p className="text-xs font-semibold text-gray-500">Galeria de stories</p>
+          <p className="text-[10px] text-gray-400"><span className="inline-block w-2 h-2 rounded-full ring-2 ring-green-500 mr-1 align-middle" />destaque do dia: respostas + compartilhamentos + visitas + seguidores pelo menos 2x a média do dia</p>
           {semImagem > 0 && <p className="text-[10px] text-gray-400">{semImagem} stories sem imagem salva (antes de 04/12) aparecem só na tabela abaixo</p>}
         </div>
         <div className="flex gap-1">
@@ -81,12 +87,12 @@ function Galeria({ stories: todos, urls }) {
         {grupos.map(([titulo, lista]) => (
           <div key={titulo}>
             <p className="text-xs text-gray-400 mb-2 capitalize">{titulo} · {lista.length}</p>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2 p-1">
               {lista.map(s => {
                 const img = urls[s.imagem_path]
                 return (
                   <button key={s.id} onClick={() => setAberto(s)} className="text-left group">
-                    <div className="relative aspect-[9/16] rounded-lg overflow-hidden bg-gray-100">
+                    <div className={`relative aspect-[9/16] rounded-lg overflow-hidden bg-gray-100 ${destaques.has(s.id) ? 'ring-[3px] ring-green-500 ring-offset-2' : ''}`} title={destaques.has(s.id) ? 'Destaque do dia' : undefined}>
                       {img ? <img src={img} alt="" loading="lazy" className="w-full h-full object-cover group-hover:opacity-90" /> : <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400 text-center px-1">sem imagem</div>}
                       {s.media_type === 'VIDEO' && <span className="absolute top-1 right-1 bg-black/60 text-white text-[10px] rounded px-1">▶</span>}
                     </div>
