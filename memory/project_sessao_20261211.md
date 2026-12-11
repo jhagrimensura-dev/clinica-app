@@ -15,3 +15,4 @@ metadata:
 - **db_max_rows = 5000** aplicado no Supabase da clínica (antes 1000).
 - **Supabase CLI logado no PC Windows** (login interativo feito pelo usuário numa janela PowerShell própria; `!` não serve, não é TTY). Rodar SQL sem Chrome: `npx supabase db query --remote=cojduxlqjwskfqqfximo --read-only "..."` (xau-journal = iuadvcoecedoelbymsli). Escrita exige `--yes` → confirmar com o usuário antes.
 - Chrome extension às vezes presa a outra sessão Claude; conecta após usuário clicar no ícone do Claude no Chrome.
+- **Galeria de stories** em Análises Instagram (StoriesInstagram.jsx → Galeria): só stories com imagem salva, agrupados por dia, ordenar por data/alcance/respostas, modal com vídeo/imagem + métricas. Bucket `stories` privado → createSignedUrls (6h); policy "Stories leitura autenticados" (select authenticated). Vídeos agora salvos como `<id>.mp4` (coluna video_path, supabase/instagram_stories_v3.sql). Imagens só existem desde 04/12; vídeos desde 11/12.

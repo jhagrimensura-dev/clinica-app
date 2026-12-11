@@ -47,12 +47,99 @@ function Barras({ titulo, itens, label }) {
   )
 }
 
+const ORDENS = { data: 'Data', reach: 'Alcance', replies: 'Respostas' }
+
+function Galeria({ stories: todos, urls }) {
+  const [ordem, setOrdem] = useState('data')
+  const [aberto, setAberto] = useState(null)
+  const stories = todos.filter(s => urls[s.imagem_path])
+  const semImagem = todos.length - stories.length
+  if (!stories.length) return null
+
+  const grupos = ordem === 'data'
+    ? Object.entries(stories.reduce((g, s) => {
+        const dia = new Date(s.publicado_em).toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' })
+        ;(g[dia] = g[dia] || []).push(s)
+        return g
+      }, {}))
+    : [[`Ordenado por ${ORDENS[ordem].toLowerCase()}`, [...stories].sort((a, b) => (b[ordem] || 0) - (a[ordem] || 0))]]
+
+  return (
+    <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <p className="text-xs font-semibold text-gray-500">Galeria de stories</p>
+          {semImagem > 0 && <p className="text-[10px] text-gray-400">{semImagem} stories sem imagem salva (antes de 04/12) aparecem só na tabela abaixo</p>}
+        </div>
+        <div className="flex gap-1">
+          {Object.entries(ORDENS).map(([k, l]) => (
+            <button key={k} onClick={() => setOrdem(k)} className={`px-2.5 py-1 rounded-lg text-xs font-medium ${ordem === k ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-4">
+        {grupos.map(([titulo, lista]) => (
+          <div key={titulo}>
+            <p className="text-xs text-gray-400 mb-2 capitalize">{titulo} · {lista.length}</p>
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+              {lista.map(s => {
+                const img = urls[s.imagem_path]
+                return (
+                  <button key={s.id} onClick={() => setAberto(s)} className="text-left group">
+                    <div className="relative aspect-[9/16] rounded-lg overflow-hidden bg-gray-100">
+                      {img ? <img src={img} alt="" loading="lazy" className="w-full h-full object-cover group-hover:opacity-90" /> : <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400 text-center px-1">sem imagem</div>}
+                      {s.media_type === 'VIDEO' && <span className="absolute top-1 right-1 bg-black/60 text-white text-[10px] rounded px-1">▶</span>}
+                    </div>
+                    <p className="text-[10px] text-gray-500 mt-1 leading-tight">{s.label.slice(-5)} · {n(s.reach)} alc.</p>
+                    <p className="text-[10px] text-gray-400 leading-tight">{n(s.replies)} resp. · {n(s.profile_visits)} visitas</p>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {aberto && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3" onClick={() => setAberto(null)}>
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-auto flex flex-col sm:flex-row" onClick={e => e.stopPropagation()}>
+            <div className="sm:w-1/2 bg-black flex items-center justify-center">
+              {urls[aberto.video_path]
+                ? <video src={urls[aberto.video_path]} poster={urls[aberto.imagem_path]} controls autoPlay playsInline className="max-h-[80vh] w-full object-contain" />
+                : urls[aberto.imagem_path]
+                  ? <img src={urls[aberto.imagem_path]} alt="" className="max-h-[80vh] w-full object-contain" />
+                  : <p className="text-xs text-gray-400 p-10">Imagem não salva</p>}
+            </div>
+            <div className="sm:w-1/2 p-4 text-sm">
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <p className="font-bold text-gray-800">{aberto.label}</p>
+                  <p className="text-xs text-gray-400">{aberto.media_type === 'VIDEO' ? 'Vídeo' : 'Foto'}</p>
+                </div>
+                <button onClick={() => setAberto(null)} className="text-gray-400 hover:text-gray-700 text-lg leading-none">×</button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[['Visualizações', 'views'], ['Alcance', 'reach'], ['Respostas', 'replies'], ['Compartilhamentos', 'shares'], ['Visitas ao perfil', 'profile_visits'], ['Seguidores', 'follows'], ['Avançou', 'tap_forward'], ['Voltou', 'tap_back'], ['Saiu', 'tap_exit']].map(([l, k]) => (
+                  <div key={k} className="bg-gray-50 rounded-lg p-2"><p className="text-gray-500">{l}</p><p className="font-semibold text-gray-800">{n(aberto[k])}</p></div>
+                ))}
+              </div>
+              {aberto.legenda && <p className="text-xs text-gray-600 mt-3 whitespace-pre-line">{aberto.legenda}</p>}
+              {aberto.permalink && <a href={aberto.permalink} target="_blank" rel="noreferrer" className="inline-block mt-3 text-xs text-pink-600 underline">Abrir no Instagram</a>}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function StoriesInstagram({ mes, ano }) {
   const [stories, setStories] = useState([])
   const [semTabela, setSemTabela] = useState(false)
   const [carregando, setCarregando] = useState(false)
   const [sincronizando, setSincronizando] = useState(false)
   const [msg, setMsg] = useState('')
+  const [urls, setUrls] = useState({})
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -65,6 +152,11 @@ export default function StoriesInstagram({ mes, ano }) {
     } else {
       setSemTabela(false)
       setStories((data || []).map(s => ({ ...s, ...partesBR(s.publicado_em) })))
+      const paths = (data || []).flatMap(s => [s.imagem_path, s.video_path]).filter(Boolean)
+      if (paths.length) {
+        const { data: assinadas } = await supabase.storage.from('stories').createSignedUrls(paths, 6 * 3600)
+        setUrls(Object.fromEntries((assinadas || []).filter(a => a.signedUrl).map(a => [a.path, a.signedUrl])))
+      } else setUrls({})
     }
     setCarregando(false)
   }, [mes, ano])
@@ -128,6 +220,8 @@ export default function StoriesInstagram({ mes, ano }) {
             <Barras titulo="Média de visualizações por dia da semana (qtd)" itens={porDia} label={k => DIAS[k]} />
           </div>
 
+          <Galeria stories={stories} urls={urls} />
+
           <div className="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
             <table className="w-full text-xs min-w-[720px]">
               <thead className="bg-gray-50 text-gray-500">
@@ -148,7 +242,7 @@ export default function StoriesInstagram({ mes, ano }) {
                   <tr key={s.id} className={`border-t border-gray-100 ${s.id === pico?.id ? 'bg-pink-50' : ''}`}>
                     <td className="p-2">
                       <a href={s.permalink} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline">
-                        {s.thumbnail_url ? <img src={s.thumbnail_url} alt="" className="w-8 h-12 object-cover rounded" onError={e => { e.currentTarget.style.display = 'none' }} /> : <div className="w-8 h-12 rounded bg-gray-100" />}
+                        {urls[s.imagem_path] || s.thumbnail_url ? <img src={urls[s.imagem_path] || s.thumbnail_url} alt="" className="w-8 h-12 object-cover rounded" onError={e => { e.currentTarget.style.display = 'none' }} /> : <div className="w-8 h-12 rounded bg-gray-100" />}
                         <span className="text-gray-700">{s.label}<span className="text-gray-400"> · {s.media_type === 'VIDEO' ? 'vídeo' : 'foto'}</span></span>
                       </a>
                     </td>

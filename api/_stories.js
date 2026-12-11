@@ -48,6 +48,8 @@ export default async function handler(req, res) {
   const ids = stories.map(s => s.id)
   const { data: jaTem } = ids.length ? await supabase.from('instagram_stories').select('id').in('id', ids).not('imagem_path', 'is', null) : { data: [] }
   const comImagem = new Set((jaTem || []).map(r => r.id))
+  const { data: jaTemVideo } = ids.length ? await supabase.from('instagram_stories').select('id').in('id', ids).not('video_path', 'is', null) : { data: [] }
+  const comVideo = new Set((jaTemVideo || []).map(r => r.id))
 
   const rows = []
   const erros = []
@@ -87,6 +89,17 @@ export default async function handler(req, res) {
           row.imagem_path = path
         } catch (e) { erros.push(`${s.id} imagem: ${e.message}`) }
       }
+    }
+    if (s.media_type === 'VIDEO' && s.media_url && !comVideo.has(s.id)) {
+      try {
+        const vid = await fetch(s.media_url)
+        if (!vid.ok) throw new Error(`HTTP ${vid.status}`)
+        const buf = Buffer.from(await vid.arrayBuffer())
+        const path = `${s.id}.mp4`
+        const { error } = await supabase.storage.from('stories').upload(path, buf, { contentType: 'video/mp4', upsert: true })
+        if (error) throw new Error(error.message)
+        row.video_path = path
+      } catch (e) { erros.push(`${s.id} video: ${e.message}`) }
     }
     rows.push(row)
   }
