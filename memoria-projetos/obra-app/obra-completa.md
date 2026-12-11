@@ -6,3 +6,4 @@
 - Boletos no Controle Mensal: uma linha por boleto com dia de vencimento. Cheque fica numa linha só (só 1 pessoa).
 - Criar tabela: a service key não cria tabela → rodar SQL pelo SQL Editor do Supabase no Chrome (monaco setValue + Run).
 - Commit ac97499. Próximo: usuário vai começar a lançar e ver se dá tudo certo.
+- Financiamento Caixa: contrato total R$ 840.000 em obra_config.total_financiamento (commit 1da7248). Liberado 747.600 (etapas 1,3–13; etapa 2 não existe na planilha), falta 92.400 — confirmado pelo usuário.
