@@ -137,6 +137,46 @@ export default async function handler(req, res) {
           } catch (_) {}
         }
 
+        // Opção 4: mapa whatsapp_contacts_leads-novos (@lid → nome) + busca em mensagens/leads
+        if (!foundPhone) {
+          try {
+            const mapRes = await fetch(
+              `${SUPABASE_URL}/rest/v1/configuracoes?chave=eq.whatsapp_contacts_leads-novos&select=valor`,
+              { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+            )
+            const mapData = await mapRes.json()
+            const lidMap = mapData?.[0]?.valor
+            if (lidMap && typeof lidMap === 'object') {
+              const nomeFromMap = lidMap[rawPhone] || lidMap[rawChatId + '@lid']
+              if (nomeFromMap) {
+                console.log('[WH-LID-MAP]', JSON.stringify({ rawPhone, nomeFromMap }))
+                // Tenta histórico de mensagens pelo nome mapeado
+                const nm = encodeURIComponent(nomeFromMap)
+                const msgRes = await fetch(
+                  `${SUPABASE_URL}/rest/v1/whatsapp_mensagens?nome_contato=ilike.${nm}&de_mim=eq.false&select=phone&limit=1`,
+                  { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+                )
+                const msgData = await msgRes.json()
+                foundPhone = msgData?.[0]?.phone || null
+                // Fallback: busca pelo nome na tabela leads
+                if (!foundPhone) {
+                  const leadsRes = await fetch(
+                    `${SUPABASE_URL}/rest/v1/leads?nome=ilike.${nm}&select=telefone&limit=1`,
+                    { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+                  )
+                  const leadsData = await leadsRes.json()
+                  const tel = leadsData?.[0]?.telefone
+                  if (tel) {
+                    const cleaned = tel.replace(/[\s\-\+\(\)]/g, '')
+                    if (/^\d{8,15}$/.test(cleaned)) foundPhone = cleaned
+                  }
+                }
+                if (foundPhone) console.log('[WH-LID-MAP-RESOLVED]', JSON.stringify({ rawPhone, nomeFromMap, foundPhone }))
+              }
+            }
+          } catch (_) {}
+        }
+
         if (foundPhone) {
           console.log('[WH-SENT]', JSON.stringify({ chatName, resolvedPhone: foundPhone }))
           phone = foundPhone
